@@ -73,6 +73,10 @@ module.exports = async function handler(req, res) {
     const description = estimateEngine.summaryText(estimate).slice(0, 4500);
     const session = await stripe().checkout.sessions.create({
       mode: "payment",
+      // Use the active Stripe account-level configuration with BNPL enabled.
+      // Stripe dynamically filters Affirm, Klarna, and Afterpay by amount,
+      // currency, customer location, and provider eligibility.
+      payment_method_configuration: "pmc_1UfIsKKAZi7NGhxc6ScnQ0rn",
       line_items: [{
         quantity: 1,
         price_data: {
