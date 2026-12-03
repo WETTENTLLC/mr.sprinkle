@@ -13,12 +13,19 @@
     <link rel="stylesheet" href="assets/site-header.css">
     <link rel="stylesheet" href="assets/grill-studio.css?v=20261124-master-design-v1">
     <link rel="stylesheet" href="assets/grill-stone-editor.css?v=20261123-reference-photo-v1">
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+    </script>
     <script src="assets/grill-artwork-handoff.js?v=20261122-booking-handoff-v1"></script>
     <script src="assets/grill-stone-layout.js?v=20261122-layout-v1"></script>
     <script src="assets/pricing-catalog.js?v=20261124-approved-pair-addons"></script>
     <script src="assets/grill-estimate.js"></script>
     <script src="assets/grill-preview.js?v=20261124-legacy-fallback"></script>
-    <script src="assets/grill-maker-2d.js?v=20261124-master-design-v1"></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -355,12 +362,13 @@
                         <div id="exactToothSummary" class="grill-selection-summary" aria-live="polite">0 teeth selected — choose a tooth above to start your design.</div>
                     </section>
                     <section class="grill-studio-panel" aria-labelledby="grillMockupHeading">
-                        <div class="grill-studio-panel__eyebrow"><span>02</span> Precision 2D grill designer</div>
-                        <div class="mouth-preview-kicker"><span class="mouth-preview-kicker__dot"></span> 16 individual crowns · 640 square settings <span class="mouth-preview-kicker__tag">LIVE DESIGN</span></div>
-                        <h3 id="grillMockupHeading">Build your grill. Every square is yours.</h3>
-                        <p class="grill-studio-panel__lead">Eight teeth across each arch, matched to the reference silhouette: pointed fangs in the second position from each outer edge, rounded rectangular crowns at the outermost and third positions, and wider square crowns in the center. Every tooth has forty precisely spaced square settings. Choose a metal, add stones, and color individual settings. No mouth, lips, or gums—just your grill design.</p>
-                        <div id="grillMaker2D" class="grill-maker-2d" data-ready="loading" aria-label="Interactive 2D grill designer"></div>
-                        <p class="grill-3d-material-note">Illustrative design preview. Final crown contours, thickness, and fit are confirmed from your approved mold.</p>
+                        <div class="grill-studio-panel__eyebrow"><span>02</span> Precision 3D Grill Maker</div>
+                        <div class="mouth-preview-kicker"><span class="mouth-preview-kicker__dot"></span> Fixed front-facing smile · 32 individually selectable teeth <span class="mouth-preview-kicker__tag">LIVE 3D DESIGN</span></div>
+                        <h3 id="grillMockupHeading">Build your grill in the smile preview.</h3>
+                        <p class="grill-studio-panel__lead">Design directly on a fixed, straight-on 3D mouth preview. Select individual upper and lower teeth, customize each grill tooth, place stones tooth by tooth, and preview metal, stone, and enamel details. The mouth stays front-facing—no orbiting or rotating camera.</p>
+                        <div id="grill3DViewport" class="grill-3d-viewport grill-3d-viewport--smile" data-ready="loading" aria-label="Fixed front-facing interactive 3D mouth and grillz designer"></div>
+                        <p id="grill3DStatus" class="grill-3d-status" role="status" aria-live="polite">Loading the interactive 3D Grill Maker. Your selected teeth and estimate remain available if 3D is unsupported.</p>
+                        <p id="grill3DMaterialNote" class="grill-3d-material-note">Design visualization only. Final crown contours and fit are confirmed from your approved mold.</p>
                         <div id="designPreview" class="preview-teeth" hidden aria-live="polite"></div>
                     </section>
                 </div>
@@ -1998,6 +2006,7 @@ Please let me know next steps!`);
         }));
     });
     </script>
+    <script type="module" src="assets/grill-studio-3d.js?v=20261203-fixed-front-grill-maker"></script>
         <script src="assets/site-header.js"></script>
 </body>
 </html>
