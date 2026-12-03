@@ -26,6 +26,20 @@
     <script src="assets/pricing-catalog.js?v=20261124-approved-pair-addons"></script>
     <script src="assets/grill-estimate.js"></script>
     <script src="assets/grill-preview.js?v=20261124-legacy-fallback"></script>
+    <script>
+    (() => {
+        const productionHosts = new Set([
+            'mrsprinklereno.com',
+            'www.mrsprinklereno.com',
+            'mrsprinkle.vercel.app',
+            'mrsprinkle-wettentllcs-projects.vercel.app',
+            'mrsprinkle-git-master-wettentllcs-projects.vercel.app'
+        ]);
+        window.MrSprinkleGrillApiBase = productionHosts.has(window.location.hostname)
+            ? 'https://mr-sprinkle-stripe-backend.vercel.app'
+            : 'https://mr-sprinkle-stripe-backend-git-feat-64d317-wettentllcs-projects.vercel.app';
+    })();
+    </script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -1933,7 +1947,7 @@ Please let me know next steps!`);
             }
             button.disabled = true; button.textContent = 'Submitting securely…';
             try {
-                const response = await fetch('https://mr-sprinkle-stripe-backend.vercel.app/api/quotes/request', {
+                const response = await fetch(window.MrSprinkleGrillApiBase + '/api/quotes/request', {
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ name, email, phone, configuration })
                 });
@@ -1969,7 +1983,7 @@ Please let me know next steps!`);
             status.textContent = 'Rechecking your design and creating your order securely.';
             status.style.color = '#ccc';
             try {
-                const response = await fetch('https://mr-sprinkle-stripe-backend.vercel.app/api/create-checkout-session', {
+                const response = await fetch(window.MrSprinkleGrillApiBase + '/api/create-checkout-session', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ configuration: config, customerEmail: email, paymentType })
