@@ -42,7 +42,7 @@ module.exports = async function(req, res) {
       cancel_url: "https://mrsprinklereno.com/quote.html?token=" + encodeURIComponent(token)
     }, { idempotencyKey: "quote:" + q.id + ":" + paymentType + ":" + Date.now() });
     const updated = await db("grillz_quotes?id=eq." + encodeURIComponent(q.id), "PATCH", {
-      stripe_checkout_session_id: session.id, status: "awaiting_payment", updated_at: new Date().toISOString()
+      stripe_checkout_session_id: session.id, status: paymentType === "balance" ? "deposit_paid" : "awaiting_payment", updated_at: new Date().toISOString()
     });
     if (!updated[0]) {
       try { await new Stripe(process.env.STRIPE_SECRET_KEY).checkout.sessions.expire(session.id); } catch (_) {}
