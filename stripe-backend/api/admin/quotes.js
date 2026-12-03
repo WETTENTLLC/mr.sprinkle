@@ -42,18 +42,16 @@ module.exports = async function handler(req, res) {
     }
     const sum = lines.reduce((n, x) => n + Number(x.amountCents), 0);
     if (sum !== total) return res.status(400).json({ error: "Itemized line items must add up exactly to the approved total." });
+    const token = crypto.randomBytes(32).toString("base64url");
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
     const rows = await db("grillz_quotes?quote_reference=eq." + encodeURIComponent(reference), "PATCH", {
+      customer_token_hash: tokenHash,
       line_items: lines.map(x => ({ label: x.label.trim().slice(0, 160), amount_cents: Number(x.amountCents) })),
       approved_total_cents: total, deposit_cents: deposit, balance_cents: total - deposit,
       expires_at: expires.toISOString(), status: "quote_sent", approved_at: new Date().toISOString(),
       notes: typeof b.notes === "string" ? b.notes.slice(0, 2000) : null, updated_at: new Date().toISOString()
     });
     if (!rows[0]) return res.status(404).json({ error: "Quote not found." });
-    const token = typeof b.customerToken === "string" ? b.customerToken : "";
-    if (!token) return res.status(400).json({ error: "Quote updated, but customerToken is required to send the secure customer link." });
-    const hash = crypto.createHash("sha256").update(token).digest("hex");
-    const verify = await db("grillz_quotes?quote_reference=eq." + encodeURIComponent(reference) + "&customer_token_hash=eq." + hash);
-    if (!verify[0]) return res.status(403).json({ error: "Customer token does not match this quote." });
     const link = "https://mrsprinklereno.com/quote.html?token=" + encodeURIComponent(token);
     await mailer().sendMail({
       from: process.env.GIFT_CARD_FROM_EMAIL, to: rows[0].customer_email,
