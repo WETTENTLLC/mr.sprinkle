@@ -2,6 +2,18 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const estimate = require("../lib/grill-estimate");
 const catalog = require("../lib/pricing-catalog");
+const frontendCatalog = require("../../assets/pricing-catalog");
+const frontendEstimate = require("../../assets/grill-estimate");
+
+test("frontend and backend use the identical approved pricing catalog", () => {
+  assert.deepEqual(frontendCatalog, catalog);
+  assert.equal(frontendCatalog.version, "2026-11-24-permanent-single-tooth-premium");
+});
+
+test("frontend and backend estimates match for a permanent single-tooth design", () => {
+  const config = { metal: "gold14k", upperCount: 4, lowerCount: 0, cuts: ["permanentSingleTooth"], shipping: "standard", stones: "none", stoneCount: 0 };
+  assert.deepEqual(frontendEstimate.calculate(config), estimate.calculate(config));
+});
 
 test("backend pricing catalog carries the approved version", () => {
   assert.equal(catalog.version, "2026-11-24-permanent-single-tooth-premium");
