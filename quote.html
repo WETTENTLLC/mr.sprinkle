@@ -15,6 +15,8 @@ async function load(){
   if(!r.ok||!d.quote)throw new Error(d.error||"Quote unavailable");
   const q=d.quote;document.getElementById("greeting").textContent="Hello "+(q.customer_name||""); 
   let html='<div class="line"><span>Quote reference</span><strong>'+esc(q.quote_reference)+'</strong></div><div class="line"><span>Status</span><strong>'+esc(q.status.replaceAll("_"," "))+'</strong></div>';
+  if(q.configuration?.customArtworkNotes)html+='<h2>Artwork instructions</h2><p>'+esc(q.configuration.customArtworkNotes)+'</p>';
+  if(q.configuration?.customArtworkFileName)html+='<p class="muted">Artwork reference noted: '+esc(q.configuration.customArtworkFileName)+' (the image itself is not attached to this quote yet)</p>';
   if(q.line_items?.length){html+='<h2>Itemized quote</h2>'+q.line_items.map(x=>'<div class="line"><span>'+esc(x.label)+'</span><strong>'+money(x.amount_cents)+'</strong></div>').join("")+'<div class="line total"><span>Approved total</span><span>'+money(q.approved_total_cents)+'</span></div><div class="line"><span>Deposit due</span><strong>'+money(q.deposit_cents)+'</strong></div><div class="line"><span>Remaining balance</span><strong>'+money(q.balance_cents)+'</strong></div><p class="muted">Quote expires: '+esc(q.expires_at?new Date(q.expires_at).toLocaleDateString():"Not specified")+'</p>';}
   else {html+='<h2>Design submitted</h2><p>Your design is awaiting review. Our team will review the requested custom work and email you an itemized quote. No payment has been taken.</p><p class="muted">Review notes: '+(q.quote_reasons||[]).map(esc).join("; ")+'</p>';}
   if(q.status==="quote_sent"&&q.line_items?.length){
