@@ -17,23 +17,23 @@ module.exports = async function(req, res) {
   try {
     if (!stripeMode.isLiveSecretKey(process.env.STRIPE_SECRET_KEY)) return res.status(503).json({ error: "Checkout is temporarily unavailable." });
     const token = typeof req.body?.token === "string" ? req.body.token : "";
-    const paymentType = req.body?.paymentType === "deposit" ? "deposit" : req.body?.paymentType === "full" ? "full" : "";
+    const paymentType = ["deposit", "full", "balance"].includes(req.body?.paymentType) ? req.body.paymentType : "";
     if (!/^[A-Za-z0-9_-]{40,60}$/.test(token) || !paymentType) return res.status(400).json({ error: "Valid quote link and payment choice are required." });
     const hash = crypto.createHash("sha256").update(token).digest("hex");
     const rows = await db("grillz_quotes?customer_token_hash=eq." + hash + "&select=id,quote_reference,customer_email,approved_total_cents,deposit_cents,balance_cents,status,expires_at");
     const q = rows[0];
     if (!q) return res.status(404).json({ error: "Quote not found." });
-    if (q.status !== "quote_sent" || !q.approved_total_cents || !q.expires_at || new Date(q.expires_at) <= new Date()) {
+    if (!["quote_sent", "deposit_paid"].includes(q.status) || !q.approved_total_cents || !q.expires_at || new Date(q.expires_at) <= new Date() || (paymentType === "deposit" && q.status !== "quote_sent") || (paymentType === "balance" && q.status !== "deposit_paid")) {
       return res.status(409).json({ error: "This quote is not currently payable. Please contact Mr. Sprinkle." });
     }
-    const due = paymentType === "deposit" ? Number(q.deposit_cents) : Number(q.approved_total_cents);
+    const due = paymentType === "deposit" ? Number(q.deposit_cents) : paymentType === "balance" ? Number(q.balance_cents) : Number(q.approved_total_cents);
     if (!Number.isSafeInteger(due) || due < 100) return res.status(400).json({ error: "The selected payment amount is unavailable." });
     const reference = q.quote_reference;
     const session = await new Stripe(process.env.STRIPE_SECRET_KEY).checkout.sessions.create({
       mode: "payment", payment_method_configuration: "pmc_1UfIsKKAZi7NGhxc6ScnQ0rn",
       line_items: [{ quantity: 1, price_data: { currency: "usd", unit_amount: due, product_data: {
-        name: paymentType === "deposit" ? "Mr. Sprinkle custom grillz quote — deposit" : "Mr. Sprinkle custom grillz quote — full payment",
-        description: "Quote " + reference + (paymentType === "deposit" ? ". Remaining balance due before fulfillment." : "")
+        name: paymentType === "deposit" ? "Mr. Sprinkle custom grillz quote — deposit" : paymentType === "balance" ? "Mr. Sprinkle custom grillz quote — remaining balance" : "Mr. Sprinkle custom grillz quote — full payment",
+        description: "Quote " + reference + (paymentType === "deposit" ? ". Initial deposit." : paymentType === "balance" ? ". Remaining balance." : "")
       } } }],
       customer_email: q.customer_email, client_reference_id: reference,
       metadata: { product_type: "grillz_quote", quote_id: q.id, quote_reference: reference, payment_type: paymentType, amount_due_cents: String(due), total_amount_cents: String(q.approved_total_cents) },
