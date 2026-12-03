@@ -56,6 +56,7 @@ module.exports = async function handler(req, res) {
 
   let orderReference = null;
   let createdSession = null;
+  let sessionExpired = false;
   try {
     if (!stripeMode.isLiveSecretKey(process.env.STRIPE_SECRET_KEY)) {
       return res.status(503).json({ error: "Live checkout is not configured." });
@@ -177,6 +178,7 @@ module.exports = async function handler(req, res) {
     if (createdSession && createdSession.status === "open") {
       try {
         await stripe().checkout.sessions.expire(createdSession.id);
+        sessionExpired = true;
       } catch (expireError) {
         console.error("Could not expire unlinked grillz checkout session:", expireError.message);
       }
@@ -184,7 +186,7 @@ module.exports = async function handler(req, res) {
     if (orderReference) {
       try {
         await db("orders?order_reference=eq." + encodeURIComponent(orderReference), "PATCH", {
-          status: createdSession ? "expired" : "payment_failed",
+          status: createdSession ? (sessionExpired ? "expired" : "pending") : "payment_failed",
           updated_at: new Date().toISOString()
         });
       } catch (updateError) {
