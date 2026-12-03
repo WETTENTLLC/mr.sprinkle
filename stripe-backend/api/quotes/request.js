@@ -54,6 +54,11 @@ module.exports = async function handler(req, res) {
       subject: "Mr. Sprinkle received your custom grillz quote request",
       html: "<div style='background:#080808;color:#fff;padding:28px;font-family:Arial'><h1 style='color:#d4af37'>Mr. Sprinkle</h1><p>Hi " + name.replace(/[&<>"]/g, "") + ",</p><p>We received your custom design and it is awaiting review. No payment has been taken and no final price has been set yet.</p><p>Reference: <strong>" + reference + "</strong></p><p><a style='color:#d4af37' href='" + link + "'>View your quote status</a></p></div>"
     });
+    await emailer().sendMail({
+      from: process.env.GIFT_CARD_FROM_EMAIL, to: "wettentertainmentllc@gmail.com",
+      subject: "New Grillz Quote Request — " + reference,
+      text: "A new custom grillz quote request is awaiting review.\nReference: " + reference + "\nCustomer: " + name + "\nEmail: " + email + "\nPhone: " + (phone || "Not provided") + "\nReasons: " + estimate.quoteReasons.join("; ") + "\nKnown subtotal: $" + estimate.knownSubtotal.toFixed(2) + "\nReview it in the private Grillz Quote Admin page."
+    });
     return res.status(201).json({ ok: true, quoteReference: reference, status: "pending_review", message: "Your design was submitted for review. No payment has been taken." });
   } catch (e) {
     console.error("Grillz quote request failed:", e.message);
