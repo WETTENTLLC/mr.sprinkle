@@ -14,9 +14,10 @@ async function call(method="GET",body){
 }
 async function refresh(){
  const status=document.getElementById("status");status.textContent="Loading…";
- try{const d=await call();document.getElementById("quotes").innerHTML=(d.quotes||[]).map(q=>render(q)).join("")||'<p class="muted">No quote requests yet.</p>';status.textContent="Loaded "+d.quotes.length+" quote requests.";
+ const d=await call();
+ document.getElementById("quotes").innerHTML=(d.quotes||[]).map(q=>render(q)).join("")||'<p class="muted">No quote requests yet.</p>';
+ status.textContent="Loaded "+d.quotes.length+" quote requests.";
  document.querySelectorAll("[data-approve]").forEach(b=>b.addEventListener("click",()=>approve(b.dataset.approve)));
- }catch(e){status.textContent=e.message;}
 }
 function render(q){
  const lines=Array.isArray(q.line_items)?q.line_items:[];
@@ -33,6 +34,6 @@ async function approve(ref){
  }catch(e){document.getElementById("status").textContent=e.message;}
 }
 document.getElementById("connect").addEventListener("click",async()=>{key=document.getElementById("adminKey").value.trim();try{await refresh();document.getElementById("app").classList.remove("hidden");document.getElementById("adminKey").value="";}catch(e){key="";document.getElementById("status").textContent=e.message;}});
-document.getElementById("refresh").addEventListener("click",refresh);
+document.getElementById("refresh").addEventListener("click",()=>refresh().catch(e=>document.getElementById("status").textContent=e.message));
 document.getElementById("lock").addEventListener("click",()=>{key="";document.getElementById("app").classList.add("hidden");document.getElementById("quotes").innerHTML="";document.getElementById("status").textContent="Locked.";});
 </script></body></html>
