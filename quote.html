@@ -17,14 +17,17 @@ async function load(){
   let html='<div class="line"><span>Quote reference</span><strong>'+esc(q.quote_reference)+'</strong></div><div class="line"><span>Status</span><strong>'+esc(q.status.replaceAll("_"," "))+'</strong></div>';
   if(q.line_items?.length){html+='<h2>Itemized quote</h2>'+q.line_items.map(x=>'<div class="line"><span>'+esc(x.label)+'</span><strong>'+money(x.amount_cents)+'</strong></div>').join("")+'<div class="line total"><span>Approved total</span><span>'+money(q.approved_total_cents)+'</span></div><div class="line"><span>Deposit due</span><strong>'+money(q.deposit_cents)+'</strong></div><div class="line"><span>Remaining balance</span><strong>'+money(q.balance_cents)+'</strong></div><p class="muted">Quote expires: '+esc(q.expires_at?new Date(q.expires_at).toLocaleDateString():"Not specified")+'</p>';}
   else {html+='<h2>Design submitted</h2><p>Your design is awaiting review. Our team will review the requested custom work and email you an itemized quote. No payment has been taken.</p><p class="muted">Review notes: '+(q.quote_reasons||[]).map(esc).join("; ")+'</p>';}
-  if(["quote_sent"].includes(q.status)&&q.line_items?.length){
-    html+='<button class="btn" id="depositBtn">Pay deposit · '+money(q.deposit_cents)+'</button><button class="btn alt" id="fullBtn">Pay in full · '+money(q.approved_total_cents)+'</button>';
+  if(q.status==="quote_sent"&&q.line_items?.length){
+    if(Number(q.deposit_cents)>=100)html+='<button class="btn" id="depositBtn">Pay deposit · '+money(q.deposit_cents)+'</button>';
+    html+='<button class="btn alt" id="fullBtn">Pay in full · '+money(q.approved_total_cents)+'</button>';
   }
+  if(q.status==="deposit_paid"&&Number(q.balance_cents)>=100)html+='<div class="status">Your deposit has been recorded. The remaining balance is due before fulfillment.</div><button class="btn" id="balanceBtn">Pay remaining balance · '+money(q.balance_cents)+'</button>';
+  if(q.status==="fully_paid")html+='<p class="status">Payment received in full. Thank you — the team will follow up with next steps.</p>';
   if(q.status==="awaiting_payment")html+='<p class="status">Your payment session has been created. If you closed it before paying, please contact us and we can issue a fresh payment link.</p>';
   if(q.status==="expired")html+='<p class="status">This quote has expired. Contact Mr. Sprinkle to request an updated quote.</p>';
   content.innerHTML=html;
   notice.textContent="Your quote details are private to this secure link.";
-  for(const [id,type] of [["depositBtn","deposit"],["fullBtn","full"]]){
+  for(const [id,type] of [["depositBtn","deposit"],["fullBtn","full"],["balanceBtn","balance"]]){
    const btn=document.getElementById(id);if(btn)btn.addEventListener("click",()=>pay(type,btn));
   }
  }catch(e){notice.textContent=e.message||"Unable to load your quote. Please contact Mr. Sprinkle.";}
