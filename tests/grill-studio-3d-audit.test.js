@@ -52,7 +52,7 @@ console.log("PASS: 32 unique FDI positions; 8 incisors, 4 canines, 8 premolars, 
 const pricing = fs.readFileSync(path.join(__dirname, "../pricing.html"), "utf8");
 assert.match(pricing, /<script type="importmap">[\\s\\S]*three@0\\.187\\.0/);
 assert.match(pricing, /id="grill3DViewport"[\\s\\S]*grill-3d-viewport--smile/);
-assert.match(pricing, /assets\\/grill-studio-3d\\.js\\?v=20261203-fixed-front-grill-maker/);
+assert.ok(pricing.includes('assets/grill-studio-3d.js?v=20261203-fixed-front-grill-maker'));
 assert.match(pricing, /id="grill3DStatus"/);
 assert.match(pricing, /id="grill3DMaterialNote"/);
 assert.doesNotMatch(pricing, /id="grillMaker2D"/);
