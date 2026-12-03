@@ -1551,7 +1551,8 @@ Please let me know next steps!`);
                 stoneCellColors:Object.fromEntries(Object.entries(stoneCellColors).filter(([number]) => stoneTargets.includes(number)).map(([number, colors]) => [number, Object.assign({}, colors)])),
                 stoneLayoutSerialized:Stone.serialize(layoutState),
                 stoneProfiles:Object.fromEntries(stoneTargets.map(number => [number, Object.assign({}, ensureStoneProfile(number))])),
-                enamelProfiles:Object.fromEntries(Object.entries(enamelProfiles).filter(([number]) => teeth.includes(number)).map(([number, profile]) => [number, Object.assign({}, profile)]))
+                enamelProfiles:Object.fromEntries(Object.entries(enamelProfiles).filter(([number]) => teeth.includes(number)).map(([number, profile]) => [number, Object.assign({}, profile)])),
+                customArtwork:Boolean((document.getElementById('grillArtworkReference').files || [])[0] || document.getElementById('grillArtworkNotes').value.trim())
             };
         }
 
@@ -1841,6 +1842,8 @@ Please let me know next steps!`);
         const artworkNotes = document.getElementById('grillArtworkNotes');
         const artworkStatus = document.getElementById('grillArtworkHandoffStatus');
         const hasArtworkHandoff = () => Boolean((artworkInput.files && artworkInput.files[0]) || artworkNotes.value.trim());
+        artworkInput.addEventListener('change', () => updateEstimate());
+        artworkNotes.addEventListener('input', () => updateEstimate());
         function bindBookingHandoff(link) {
             link.addEventListener('click', async event => {
                 event.preventDefault();
