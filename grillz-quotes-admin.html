@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Grillz Quote Admin | Mr. Sprinkle</title><style>
+*{box-sizing:border-box}body{margin:0;background:#080808;color:#eee;font:15px Arial;padding:22px}.wrap{max-width:1100px;margin:auto}h1,h2{color:#d4af37}.panel,.quote{background:#151515;border:1px solid #6d592c;border-radius:12px;padding:18px;margin:14px 0}input,textarea,button{font:inherit;border-radius:6px;padding:11px}input,textarea{width:100%;background:#090909;border:1px solid #66572f;color:#fff;margin:6px 0 12px}button{background:#d4af37;color:#080808;border:0;font-weight:bold;cursor:pointer;margin:6px 4px 6px 0}button.secondary{background:#27231a;color:#e9d58d;border:1px solid #6d592c}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.muted{color:#aaa}.row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #333}.hidden{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere}.danger{color:#ff9d9d}
+</style></head><body><main class="wrap"><h1>Mr. Sprinkle · Grillz Quote Admin</h1><p class="muted">Private owner tool. Do not share this page or your admin key. The key is held in this tab's memory only and is not saved to browser storage.</p>
+<section class="panel"><label for="adminKey">Admin key</label><input id="adminKey" type="password" autocomplete="off" placeholder="Enter dedicated quote admin key"><button id="connect">Unlock quote requests</button><button id="lock" class="secondary">Lock</button><p id="status" class="muted" role="status"></p></section>
+<div id="app" class="hidden"><div class="grid"><div><button id="refresh">Refresh requests</button></div><div><p class="muted">Approve quotes only after confirming final itemized pricing with the customer design.</p></div></div><div id="quotes"></div></div></main>
+<script>
+const API="https://mr-sprinkle-stripe-backend.vercel.app/api/admin/quotes";let key="";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"$"+(Number(n||0)/100).toFixed(2);
+async function call(method="GET",body){
+ const r=await fetch(API,{method,headers:{"Authorization":"Bearer "+key,"Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
+ const d=await r.json();if(!r.ok)throw new Error(d.error||"Request failed");return d;
+}
+async function refresh(){
+ const status=document.getElementById("status");status.textContent="Loading…";
+ const d=await call();
+ document.getElementById("quotes").innerHTML=(d.quotes||[]).map(q=>render(q)).join("")||'<p class="muted">No quote requests yet.</p>';
+ status.textContent="Loaded "+d.quotes.length+" quote requests.";
+ document.querySelectorAll("[data-approve]").forEach(b=>b.addEventListener("click",()=>approve(b.dataset.approve)));
+}
+function render(q){
+ const lines=Array.isArray(q.line_items)?q.line_items:[];
+ return '<article class="quote"><div class="row"><strong>'+esc(q.quote_reference)+'</strong><strong>'+esc(q.status.replaceAll("_"," "))+'</strong></div><p>'+esc(q.customer_name)+' · '+esc(q.customer_email)+' · '+esc(q.customer_phone||"No phone")+'</p><p class="muted">Submitted '+new Date(q.created_at).toLocaleString()+'</p><p>Quote reasons: '+esc((q.quote_reasons||[]).join("; "))+'</p><p>Known subtotal: '+money(q.known_subtotal_cents)+'</p><details><summary>Customer configuration</summary><pre>'+esc(JSON.stringify(q.configuration,null,2))+'</pre></details>'+
+ (q.status==="pending_review"||q.status==="new"?'<h3>Prepare itemized quote</h3><label>Line items JSON (each amount in cents)</label><textarea id="lines-'+esc(q.quote_reference)+'" rows="5">[{"label":"Custom fabrication","amountCents":0}]</textarea><div class="grid"><div><label>Approved total (cents)</label><input id="total-'+esc(q.quote_reference)+'" type="number" min="100"></div><div><label>Deposit (cents)</label><input id="deposit-'+esc(q.quote_reference)+'" type="number" min="0"></div><div><label>Expires (ISO date/time)</label><input id="expires-'+esc(q.quote_reference)+'" type="datetime-local"></div></div><label>Internal notes</label><textarea id="notes-'+esc(q.quote_reference)+'" rows="2"></textarea><button data-approve="'+esc(q.quote_reference)+'">Approve & email secure quote</button>':'<p class="muted">Approved total: '+money(q.approved_total_cents)+' · Deposit: '+money(q.deposit_cents)+' · Balance: '+money(q.balance_cents)+'</p>')+'</article>';
+}
+async function approve(ref){
+ try{
+  const lines=JSON.parse(document.getElementById("lines-"+ref).value);
+  const expires=new Date(document.getElementById("expires-"+ref).value);
+  const data={quoteReference:ref,lineItems:lines,totalCents:Number(document.getElementById("total-"+ref).value),depositCents:Number(document.getElementById("deposit-"+ref).value),expiresAt:expires.toISOString(),notes:document.getElementById("notes-"+ref).value};
+  if(!confirm("Approve and email this itemized quote to the customer?"))return;
+  await call("PATCH",data);document.getElementById("status").textContent="Quote approved and email sent.";refresh();
+ }catch(e){document.getElementById("status").textContent=e.message;}
+}
+document.getElementById("connect").addEventListener("click",async()=>{key=document.getElementById("adminKey").value.trim();try{await refresh();document.getElementById("app").classList.remove("hidden");document.getElementById("adminKey").value="";}catch(e){key="";document.getElementById("status").textContent=e.message;}});
+document.getElementById("refresh").addEventListener("click",()=>refresh().catch(e=>document.getElementById("status").textContent=e.message));
+document.getElementById("lock").addEventListener("click",()=>{key="";document.getElementById("app").classList.add("hidden");document.getElementById("quotes").innerHTML="";document.getElementById("status").textContent="Locked.";});
+</script></body></html>

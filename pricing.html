@@ -13,12 +13,33 @@
     <link rel="stylesheet" href="assets/site-header.css">
     <link rel="stylesheet" href="assets/grill-studio.css?v=20261124-master-design-v1">
     <link rel="stylesheet" href="assets/grill-stone-editor.css?v=20261123-reference-photo-v1">
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+    </script>
     <script src="assets/grill-artwork-handoff.js?v=20261122-booking-handoff-v1"></script>
     <script src="assets/grill-stone-layout.js?v=20261122-layout-v1"></script>
     <script src="assets/pricing-catalog.js?v=20261124-approved-pair-addons"></script>
     <script src="assets/grill-estimate.js"></script>
     <script src="assets/grill-preview.js?v=20261124-legacy-fallback"></script>
-    <script src="assets/grill-maker-2d.js?v=20261124-master-design-v1"></script>
+    <script>
+    (() => {
+        const productionHosts = new Set([
+            'mrsprinklereno.com',
+            'www.mrsprinklereno.com',
+            'mrsprinkle.vercel.app',
+            'mrsprinkle-wettentllcs-projects.vercel.app',
+            'mrsprinkle-git-master-wettentllcs-projects.vercel.app'
+        ]);
+        window.MrSprinkleGrillApiBase = productionHosts.has(window.location.hostname)
+            ? 'https://mr-sprinkle-stripe-backend.vercel.app'
+            : 'https://mr-sprinkle-stripe-backend-git-feat-64d317-wettentllcs-projects.vercel.app';
+    })();
+    </script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -355,12 +376,13 @@
                         <div id="exactToothSummary" class="grill-selection-summary" aria-live="polite">0 teeth selected — choose a tooth above to start your design.</div>
                     </section>
                     <section class="grill-studio-panel" aria-labelledby="grillMockupHeading">
-                        <div class="grill-studio-panel__eyebrow"><span>02</span> Precision 2D grill designer</div>
-                        <div class="mouth-preview-kicker"><span class="mouth-preview-kicker__dot"></span> 16 individual crowns · 640 square settings <span class="mouth-preview-kicker__tag">LIVE DESIGN</span></div>
-                        <h3 id="grillMockupHeading">Build your grill. Every square is yours.</h3>
-                        <p class="grill-studio-panel__lead">Eight teeth across each arch, matched to the reference silhouette: pointed fangs in the second position from each outer edge, rounded rectangular crowns at the outermost and third positions, and wider square crowns in the center. Every tooth has forty precisely spaced square settings. Choose a metal, add stones, and color individual settings. No mouth, lips, or gums—just your grill design.</p>
-                        <div id="grillMaker2D" class="grill-maker-2d" data-ready="loading" aria-label="Interactive 2D grill designer"></div>
-                        <p class="grill-3d-material-note">Illustrative design preview. Final crown contours, thickness, and fit are confirmed from your approved mold.</p>
+                        <div class="grill-studio-panel__eyebrow"><span>02</span> Precision 3D Grill Maker</div>
+                        <div class="mouth-preview-kicker"><span class="mouth-preview-kicker__dot"></span> Fixed front-facing smile · 32 individually selectable teeth <span class="mouth-preview-kicker__tag">LIVE 3D DESIGN</span></div>
+                        <h3 id="grillMockupHeading">Build your grill in the smile preview.</h3>
+                        <p class="grill-studio-panel__lead">Design directly on a fixed, straight-on 3D mouth preview. Select individual upper and lower teeth, customize each grill tooth, place stones tooth by tooth, and preview metal, stone, and enamel details. The mouth stays front-facing—no orbiting or rotating camera.</p>
+                        <div id="grill3DViewport" class="grill-3d-viewport grill-3d-viewport--smile" data-ready="loading" aria-label="Fixed front-facing interactive 3D mouth and grillz designer"></div>
+                        <p id="grill3DStatus" class="grill-3d-status" role="status" aria-live="polite">Loading the interactive 3D Grill Maker. Your selected teeth and estimate remain available if 3D is unsupported.</p>
+                        <p id="grill3DMaterialNote" class="grill-3d-material-note">Design visualization only. Final crown contours and fit are confirmed from your approved mold.</p>
                         <div id="designPreview" class="preview-teeth" hidden aria-live="polite"></div>
                     </section>
                 </div>
@@ -455,6 +477,7 @@
                 <fieldset>
                     <legend>Design details</legend>
                     <label><input type="checkbox" class="estimateCustomCut" value="individualFabrication"> Individual-tooth fabrication — +$10 per pair (2 teeth)</label>
+                    <label><input type="checkbox" class="estimateCustomCut" value="permanentSingleTooth"> Permanent single-tooth design — +$40 per tooth</label>
                     <label><input type="checkbox" class="estimateCustomCut" value="diamondDust"> Diamond / Dust cut — +$30 per upper/lower set</label>
                     <label><input type="checkbox" class="estimateCustomCut" value="centerSplit"> Center / Split line — +$20 per upper/lower set</label>
                     <label><input type="checkbox" class="estimateCustomCut" value="openFace"> Open face / Window cut — +$40 per upper/lower set</label>
@@ -583,7 +606,30 @@
                     <div id="estimateResult" class="estimate" aria-live="polite"></div>
                     <div class="grill-estimate-summary">
                         <h3>Ready to take this design forward?</h3>
-                        <p>Your selected teeth, metal, stone placements, enamel colors, artwork image and design notes will travel with your request. On the next page, you will only confirm your design, choose an appointment date and preferred time, and enter your contact details.</p>
+                        <p>For standard-priced designs, enter your email and choose full payment or a 50% deposit. Your order total is recalculated on the secure server. Custom artwork and quote-only selections continue to the quote request—no unapproved amount is charged.</p>
+                        <div id="grillzCheckoutControls" style="display:none;max-width:520px;margin:18px auto;text-align:left">
+                            <label for="grillzCheckoutEmail" style="display:block;color:#FFD700;font-weight:bold;margin:10px 0 6px">Email address</label>
+                            <input id="grillzCheckoutEmail" type="email" autocomplete="email" required placeholder="you@example.com" style="width:100%;padding:12px;background:#151515;border:1px solid #FFD700;border-radius:8px;color:#fff">
+                            <label for="grillzPaymentType" style="display:block;color:#FFD700;font-weight:bold;margin:14px 0 6px">Payment choice</label>
+                            <select id="grillzPaymentType" style="width:100%;padding:12px;background:#151515;border:1px solid #FFD700;border-radius:8px;color:#fff">
+                                <option value="full">Pay in full</option>
+                                <option value="deposit">Pay 50% deposit</option>
+                            </select>
+                            <button id="grillzCheckoutButton" type="button" class="cta-btn" style="width:100%;border:0;cursor:pointer">Continue to secure checkout</button>
+                            <p id="grillzCheckoutStatus" class="note" role="status" aria-live="polite"></p>
+                        </div>
+                        <div id="grillzQuoteControls" style="display:none;max-width:520px;margin:18px auto;text-align:left">
+                            <h3 style="color:#FFD700">Request your custom quote</h3>
+                            <p class="note">Your design will be sent to our team for review. No payment is taken until an itemized quote is approved and sent to you.</p>
+                            <label for="grillzQuoteName" style="display:block;color:#FFD700;font-weight:bold;margin:10px 0 6px">Full name</label>
+                            <input id="grillzQuoteName" type="text" autocomplete="name" required placeholder="Your full name" style="width:100%;padding:12px;background:#151515;border:1px solid #FFD700;border-radius:8px;color:#fff">
+                            <label for="grillzQuoteEmail" style="display:block;color:#FFD700;font-weight:bold;margin:10px 0 6px">Email address</label>
+                            <input id="grillzQuoteEmail" type="email" autocomplete="email" required placeholder="you@example.com" style="width:100%;padding:12px;background:#151515;border:1px solid #FFD700;border-radius:8px;color:#fff">
+                            <label for="grillzQuotePhone" style="display:block;color:#FFD700;font-weight:bold;margin:10px 0 6px">Phone (optional)</label>
+                            <input id="grillzQuotePhone" type="tel" autocomplete="tel" placeholder="(555) 555-5555" style="width:100%;padding:12px;background:#151515;border:1px solid #FFD700;border-radius:8px;color:#fff">
+                            <button id="grillzQuoteSubmit" type="button" class="cta-btn" style="width:100%;border:0;cursor:pointer">Submit design for quote review</button>
+                            <p id="grillzQuoteStatus" class="note" role="status" aria-live="polite"></p>
+                        </div>
                         <a id="estimateQuoteLink" class="cta-btn" href="mold-form.html?quote=configurator">Continue with this design</a>
                     </div>
                 </div>
@@ -925,6 +971,7 @@ Please let me know next steps!`);
         const stoneColorPicker = document.getElementById('stoneColorPicker');
         const stoneColorLabel = document.getElementById('stoneColorLabel');
         const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+        const liveCheckoutAllowed = ['mrsprinklereno.com', 'www.mrsprinklereno.com'].includes(window.location.hostname);
 
         const toothGroups = [
             { jaw: 'upper', label: 'Upper jaw', teeth: Stone.upper.slice() },
@@ -1539,17 +1586,37 @@ Please let me know next steps!`);
                 stoneCellColors:Object.fromEntries(Object.entries(stoneCellColors).filter(([number]) => stoneTargets.includes(number)).map(([number, colors]) => [number, Object.assign({}, colors)])),
                 stoneLayoutSerialized:Stone.serialize(layoutState),
                 stoneProfiles:Object.fromEntries(stoneTargets.map(number => [number, Object.assign({}, ensureStoneProfile(number))])),
-                enamelProfiles:Object.fromEntries(Object.entries(enamelProfiles).filter(([number]) => teeth.includes(number)).map(([number, profile]) => [number, Object.assign({}, profile)]))
+                enamelProfiles:Object.fromEntries(Object.entries(enamelProfiles).filter(([number]) => teeth.includes(number)).map(([number, profile]) => [number, Object.assign({}, profile)])),
+                customArtwork:Boolean((document.getElementById('grillArtworkReference').files || [])[0] || document.getElementById('grillArtworkNotes').value.trim()),
+                customArtworkNotes:document.getElementById('grillArtworkNotes').value.trim(),
+                customArtworkFileName:(document.getElementById('grillArtworkReference').files || [])[0]?.name || ''
             };
         }
 
         function renderEstimate(est) {
             result.replaceChildren();
+            const checkoutControls = document.getElementById('grillzCheckoutControls');
+            const checkoutButton = document.getElementById('grillzCheckoutButton');
+            const checkoutStatus = document.getElementById('grillzCheckoutStatus');
+            const quoteControls = document.getElementById('grillzQuoteControls');
             if (!est.ok) {
                 result.textContent = est.error;
                 quoteLink.href = 'mold-form.html?quote=configurator';
+                checkoutControls.style.display = 'none';
+                quoteControls.style.display = 'none';
+                checkoutButton.disabled = true;
                 return;
             }
+            const payable = est.status === 'estimate';
+            window.__MrSprinkleLastEstimate = est;
+            checkoutControls.style.display = payable ? 'block' : 'none';
+            quoteControls.style.display = payable ? 'none' : 'block';
+            checkoutButton.disabled = !payable || !liveCheckoutAllowed;
+            if (payable && !liveCheckoutAllowed) {
+                checkoutStatus.textContent = 'Preview mode: payment checkout is disabled here to prevent test orders from reaching the live payment account.';
+            }
+            quoteLink.textContent = payable ? 'Continue to appointment request' : 'Continue with custom quote request';
+            checkoutStatus.textContent = '';
             const list = document.createElement('ul');
             list.className = 'estimate-lines';
             est.lines.forEach(line => {
@@ -1819,6 +1886,8 @@ Please let me know next steps!`);
         const artworkNotes = document.getElementById('grillArtworkNotes');
         const artworkStatus = document.getElementById('grillArtworkHandoffStatus');
         const hasArtworkHandoff = () => Boolean((artworkInput.files && artworkInput.files[0]) || artworkNotes.value.trim());
+        artworkInput.addEventListener('change', () => updateEstimate());
+        artworkNotes.addEventListener('input', () => updateEstimate());
         function bindBookingHandoff(link) {
             link.addEventListener('click', async event => {
                 event.preventDefault();
@@ -1852,8 +1921,94 @@ Please let me know next steps!`);
                 }
             });
         }
-        bindBookingHandoff(quoteLink);
-        bindBookingHandoff(document.getElementById('customArtworkQuoteLink'));
+        document.getElementById('customArtworkQuoteLink').addEventListener('click', event => {
+            event.preventDefault();
+            document.getElementById('grillzQuoteControls').style.display = 'block';
+            document.getElementById('grillzQuoteName').focus();
+            document.getElementById('grillzQuoteStatus').textContent = 'Complete your contact details below to submit this custom artwork request.';
+        });
+        quoteLink.addEventListener('click', event => {
+            if (window.__MrSprinkleLastEstimate && window.__MrSprinkleLastEstimate.status === 'quote') {
+                event.preventDefault();
+                document.getElementById('grillzQuoteControls').style.display = 'block';
+                document.getElementById('grillzQuoteName').focus();
+            }
+        });
+        document.getElementById('grillzQuoteSubmit').addEventListener('click', async () => {
+            const button = document.getElementById('grillzQuoteSubmit');
+            const status = document.getElementById('grillzQuoteStatus');
+            const name = document.getElementById('grillzQuoteName').value.trim();
+            const email = document.getElementById('grillzQuoteEmail').value.trim();
+            const phone = document.getElementById('grillzQuotePhone').value.trim();
+            const configuration = window.__MrSprinkleGrillConfig;
+            if (!name || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || !configuration) {
+                status.textContent = 'Enter your name, a valid email, and review your design before submitting.';
+                return;
+            }
+            button.disabled = true; button.textContent = 'Submitting securely…';
+            try {
+                const response = await fetch(window.MrSprinkleGrillApiBase + '/api/quotes/request', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, phone, configuration })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || 'Quote request could not be submitted.');
+                status.textContent = 'Request received. Reference: ' + data.quoteReference + '. Check your email for your secure quote status link.';
+                status.style.color = '#a7e7d5';
+                button.textContent = 'Quote request submitted';
+            } catch (error) {
+                status.textContent = error.message;
+                button.disabled = false; button.textContent = 'Submit design for quote review';
+            }
+        });
+
+        document.getElementById('grillzCheckoutButton').addEventListener('click', async () => {
+            const button = document.getElementById('grillzCheckoutButton');
+            const status = document.getElementById('grillzCheckoutStatus');
+            const email = document.getElementById('grillzCheckoutEmail').value.trim();
+            const paymentType = document.getElementById('grillzPaymentType').value;
+            if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+                status.textContent = 'Enter a valid email address to continue.';
+                status.style.color = '#ffb3b3';
+                document.getElementById('grillzCheckoutEmail').focus();
+                return;
+            }
+            const config = window.__MrSprinkleGrillConfig;
+            if (!config) {
+                status.textContent = 'Your design is not ready yet. Please review your selections.';
+                return;
+            }
+            button.disabled = true;
+            button.textContent = 'Preparing secure checkout…';
+            status.textContent = 'Rechecking your design and creating your order securely.';
+            status.style.color = '#ccc';
+            try {
+                const response = await fetch(window.MrSprinkleGrillApiBase + '/api/create-checkout-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ configuration: config, customerEmail: email, paymentType })
+                });
+                const data = await response.json();
+                if (!response.ok || !data.checkoutUrl) {
+                    if (data.quoteRequired) {
+                        status.textContent = 'This design needs a custom quote before payment. Continue with the quote request below.';
+                    } else {
+                        status.textContent = data.error || 'Checkout could not be started. Please contact Mr. Sprinkle.';
+                    }
+                    status.style.color = '#ffb3b3';
+                    button.disabled = false;
+                    button.textContent = 'Continue to secure checkout';
+                    return;
+                }
+                status.textContent = 'Your order is saved. Opening secure Stripe checkout…';
+                window.location.assign(data.checkoutUrl);
+            } catch (error) {
+                status.textContent = 'We could not connect to secure checkout. Please try again or contact Mr. Sprinkle.';
+                status.style.color = '#ffb3b3';
+                button.disabled = false;
+                button.textContent = 'Continue to secure checkout';
+            }
+        });
     })();
     </script>
     <script>
@@ -1865,6 +2020,7 @@ Please let me know next steps!`);
         }));
     });
     </script>
+    <script type="module" src="assets/grill-studio-3d.js?v=20261203-fixed-front-grill-maker"></script>
         <script src="assets/site-header.js"></script>
 </body>
 </html>

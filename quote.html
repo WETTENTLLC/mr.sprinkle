@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your Custom Grillz Quote | Mr. Sprinkle</title><style>
+*{box-sizing:border-box}body{margin:0;background:#080808;color:#f5f1e8;font:16px Arial,sans-serif;padding:28px 16px}.wrap{max-width:760px;margin:0 auto}.brand{color:#d4af37;letter-spacing:2px;font-weight:bold}.panel{background:#141414;border:1px solid #8c7130;border-radius:16px;padding:24px;margin-top:22px}h1,h2{color:#e1c46f}p,li{line-height:1.6;color:#ddd}.muted{color:#aaa}.line{display:flex;justify-content:space-between;gap:18px;border-bottom:1px solid #333;padding:12px 0}.total{font-size:1.3rem;font-weight:bold;color:#f2d782}.btn{display:block;width:100%;margin:14px 0;padding:14px;border:0;border-radius:8px;background:#d4af37;color:#080808;font-weight:bold;font-size:1rem;cursor:pointer}.btn.alt{background:#27231a;color:#f2d782;border:1px solid #8c7130}.btn:disabled{opacity:.45;cursor:not-allowed}.status{padding:12px;background:#1d1b16;border-radius:8px;color:#e9dba9}.hidden{display:none}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#ddd}
+</style></head><body><main class="wrap"><div class="brand">MR. SPRINKLE · RENO</div><section class="panel"><h1>Your custom grillz quote</h1><p id="greeting" class="muted">Loading your secure quote…</p><div id="quoteContent"></div><p id="notice" class="status" role="status" aria-live="polite">Please wait while we retrieve your quote.</p></section></main>
+<script>
+const API="https://mr-sprinkle-stripe-backend.vercel.app/api/quotes";
+const token=new URLSearchParams(location.search).get("token");
+const money=n=>"$"+(Number(n||0)/100).toFixed(2);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+async function load(){
+ const notice=document.getElementById("notice"),content=document.getElementById("quoteContent");
+ if(!token){notice.textContent="This secure link is incomplete. Please use the link from your Mr. Sprinkle email.";return;}
+ try{
+  const r=await fetch(API+"/view?token="+encodeURIComponent(token),{cache:"no-store"}),d=await r.json();
+  if(!r.ok||!d.quote)throw new Error(d.error||"Quote unavailable");
+  const q=d.quote;document.getElementById("greeting").textContent="Hello "+(q.customer_name||""); 
+  let html='<div class="line"><span>Quote reference</span><strong>'+esc(q.quote_reference)+'</strong></div><div class="line"><span>Status</span><strong>'+esc(q.status.replaceAll("_"," "))+'</strong></div>';
+  if(q.configuration?.customArtworkNotes)html+='<h2>Artwork instructions</h2><p>'+esc(q.configuration.customArtworkNotes)+'</p>';
+  if(q.configuration?.customArtworkFileName)html+='<p class="muted">Artwork reference noted: '+esc(q.configuration.customArtworkFileName)+' (the image itself is not attached to this quote yet)</p>';
+  if(q.line_items?.length){html+='<h2>Itemized quote</h2>'+q.line_items.map(x=>'<div class="line"><span>'+esc(x.label)+'</span><strong>'+money(x.amount_cents)+'</strong></div>').join("")+'<div class="line total"><span>Approved total</span><span>'+money(q.approved_total_cents)+'</span></div><div class="line"><span>Deposit due</span><strong>'+money(q.deposit_cents)+'</strong></div><div class="line"><span>Remaining balance</span><strong>'+money(q.balance_cents)+'</strong></div><p class="muted">Quote expires: '+esc(q.expires_at?new Date(q.expires_at).toLocaleDateString():"Not specified")+'</p>';}
+  else {html+='<h2>Design submitted</h2><p>Your design is awaiting review. Our team will review the requested custom work and email you an itemized quote. No payment has been taken.</p><p class="muted">Review notes: '+(q.quote_reasons||[]).map(esc).join("; ")+'</p>';}
+  if(q.status==="quote_sent"&&q.line_items?.length){
+    if(Number(q.deposit_cents)>=100)html+='<button class="btn" id="depositBtn">Pay deposit · '+money(q.deposit_cents)+'</button>';
+    html+='<button class="btn alt" id="fullBtn">Pay in full · '+money(q.approved_total_cents)+'</button>';
+  }
+  if(q.status==="deposit_paid"&&Number(q.balance_cents)>=100)html+='<div class="status">Your deposit has been recorded. The remaining balance is due before fulfillment.</div><button class="btn" id="balanceBtn">Pay remaining balance · '+money(q.balance_cents)+'</button>';
+  if(q.status==="fully_paid")html+='<p class="status">Payment received in full. Thank you — the team will follow up with next steps.</p>';
+  if(q.status==="awaiting_payment")html+='<p class="status">Your payment session has been created. If you closed it before paying, please contact us and we can issue a fresh payment link.</p>';
+  if(q.status==="expired")html+='<p class="status">This quote has expired. Contact Mr. Sprinkle to request an updated quote.</p>';
+  content.innerHTML=html;
+  notice.textContent="Your quote details are private to this secure link.";
+  for(const [id,type] of [["depositBtn","deposit"],["fullBtn","full"],["balanceBtn","balance"]]){
+   const btn=document.getElementById(id);if(btn)btn.addEventListener("click",()=>pay(type,btn));
+  }
+ }catch(e){notice.textContent=e.message||"Unable to load your quote. Please contact Mr. Sprinkle.";}
+}
+async function pay(paymentType,btn){
+ btn.disabled=true;btn.textContent="Preparing secure payment…";
+ try{
+  const r=await fetch(API+"/pay",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,paymentType})});
+  const d=await r.json();if(!r.ok||!d.checkoutUrl)throw new Error(d.error||"Checkout could not be started");
+  location.assign(d.checkoutUrl);
+ }catch(e){btn.disabled=false;btn.textContent=paymentType==="deposit"?"Pay deposit":"Pay in full";document.getElementById("notice").textContent=e.message;}
+}
+load();
+</script></body></html>
