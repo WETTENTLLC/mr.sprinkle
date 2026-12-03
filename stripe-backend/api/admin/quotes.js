@@ -56,6 +56,9 @@ module.exports = async function handler(req, res) {
     }
     const sum = lines.reduce((n, x) => n + Number(x.amountCents), 0);
     if (sum !== total) return res.status(400).json({ error: "Itemized line items must add up exactly to the approved total." });
+    const existing = await db("grillz_quotes?quote_reference=eq." + encodeURIComponent(reference) + "&select=id,status");
+    if (!existing[0]) return res.status(404).json({ error: "Quote not found." });
+    if (!["pending_review", "new"].includes(existing[0].status)) return res.status(409).json({ error: "Only pending quote requests can be approved." });
     const token = crypto.randomBytes(32).toString("base64url");
     const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
     const rows = await db("grillz_quotes?quote_reference=eq." + encodeURIComponent(reference), "PATCH", {
