@@ -39,6 +39,8 @@ module.exports = async function handler(req, res) {
     if (!estimate.ok || estimate.status !== "quote") {
       return res.status(422).json({ error: "This design does not require a custom quote. Use standard checkout instead." });
     }
+    estimate.config.customArtworkNotes = typeof b.configuration.customArtworkNotes === "string" ? b.configuration.customArtworkNotes.trim().slice(0, 4000) : "";
+    estimate.config.customArtworkFileName = typeof b.configuration.customArtworkFileName === "string" ? b.configuration.customArtworkFileName.trim().slice(0, 180) : "";
     const token = crypto.randomBytes(32).toString("base64url");
     const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
     const reference = "MSQ-" + crypto.randomBytes(5).toString("hex").toUpperCase();
