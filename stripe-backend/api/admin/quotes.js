@@ -1,6 +1,18 @@
 const crypto = require("node:crypto");
 const nodemailer = require("nodemailer");
 
+const allowedOrigins = new Set((process.env.ALLOWED_ORIGINS || "https://mrsprinklereno.com,https://www.mrsprinklereno.com").split(",").map(v => v.trim()));
+function cors(req, res) {
+  const origin = req.headers.origin;
+  if (origin && !allowedOrigins.has(origin)) return false;
+  if (origin) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Methods", "GET, PATCH, OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Authorization, Content-Type");
+  }
+  return true;
+}
 function authorized(req) {
   const expected = process.env.GRILLZ_QUOTES_ADMIN_KEY || "";
   const supplied = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
@@ -23,6 +35,8 @@ function mailer() {
 }
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
+  if (!cors(req, res)) return res.status(403).json({ error: "Origin not allowed" });
+  if (req.method === "OPTIONS") return res.status(204).end();
   if (!authorized(req)) return res.status(401).json({ error: "Unauthorized" });
   try {
     if (req.method === "GET") {
