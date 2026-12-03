@@ -1565,7 +1565,9 @@ Please let me know next steps!`);
                 stoneLayoutSerialized:Stone.serialize(layoutState),
                 stoneProfiles:Object.fromEntries(stoneTargets.map(number => [number, Object.assign({}, ensureStoneProfile(number))])),
                 enamelProfiles:Object.fromEntries(Object.entries(enamelProfiles).filter(([number]) => teeth.includes(number)).map(([number, profile]) => [number, Object.assign({}, profile)])),
-                customArtwork:Boolean((document.getElementById('grillArtworkReference').files || [])[0] || document.getElementById('grillArtworkNotes').value.trim())
+                customArtwork:Boolean((document.getElementById('grillArtworkReference').files || [])[0] || document.getElementById('grillArtworkNotes').value.trim()),
+                customArtworkNotes:document.getElementById('grillArtworkNotes').value.trim(),
+                customArtworkFileName:(document.getElementById('grillArtworkReference').files || [])[0]?.name || ''
             };
         }
 
