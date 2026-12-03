@@ -50,14 +50,14 @@ assert.match(source, /window\.MrSprinkleGrill3D = Object\.freeze\(\{ update, get
 console.log("PASS: 32 unique FDI positions; 8 incisors, 4 canines, 8 premolars, 12 molars; positive dimensions; diagnostics API exposed.");
 
 const pricing = fs.readFileSync(path.join(__dirname, "../pricing.html"), "utf8");
-assert.match(pricing, /<script type="importmap">[\\s\\S]*three@0\\.187\\.0/);
-assert.match(pricing, /id="grill3DViewport"[\\s\\S]*grill-3d-viewport--smile/);
+assert.ok(pricing.includes('<script type="importmap">') && pricing.includes("three@0.187.0"));
+assert.ok(pricing.includes('id="grill3DViewport"') && pricing.includes("grill-3d-viewport--smile"));
 assert.ok(pricing.includes('assets/grill-studio-3d.js?v=20261203-fixed-front-grill-maker'));
 assert.match(pricing, /id="grill3DStatus"/);
 assert.match(pricing, /id="grill3DMaterialNote"/);
 assert.doesNotMatch(pricing, /id="grillMaker2D"/);
 assert.match(pricing, /id="grillzCheckoutControls"/);
-assert.match(source, /camera\\.position\\.set\\(0\\.02, -4\\.8, 0\\.58\\)/);
+assert.ok(source.includes("camera.position.set(0.02, -4.8, 0.58)"));
 assert.doesNotMatch(source, /OrbitControls/);
 console.log("PASS: pricing page mounts the fixed-front 3D Grill Maker and retains secure checkout.");
 
