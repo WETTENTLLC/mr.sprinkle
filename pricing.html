@@ -937,6 +937,7 @@ Please let me know next steps!`);
         const stoneColorPicker = document.getElementById('stoneColorPicker');
         const stoneColorLabel = document.getElementById('stoneColorLabel');
         const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+        const liveCheckoutAllowed = ['mrsprinklereno.com', 'www.mrsprinklereno.com'].includes(window.location.hostname);
 
         const toothGroups = [
             { jaw: 'upper', label: 'Upper jaw', teeth: Stone.upper.slice() },
@@ -1570,7 +1571,10 @@ Please let me know next steps!`);
             }
             const payable = est.status === 'estimate';
             checkoutControls.style.display = payable ? 'block' : 'none';
-            checkoutButton.disabled = !payable;
+            checkoutButton.disabled = !payable || !liveCheckoutAllowed;
+            if (payable && !liveCheckoutAllowed) {
+                checkoutStatus.textContent = 'Preview mode: payment checkout is disabled here to prevent test orders from reaching the live payment account.';
+            }
             quoteLink.textContent = payable ? 'Continue to appointment request' : 'Continue with custom quote request';
             checkoutStatus.textContent = '';
             const list = document.createElement('ul');
