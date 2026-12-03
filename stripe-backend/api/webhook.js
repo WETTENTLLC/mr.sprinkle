@@ -137,7 +137,7 @@ async function processGrillzQuote(session, eventType) {
     const due = Number(session.metadata.amount_due_cents);
     const total = Number(session.metadata.total_amount_cents);
     const paymentType = session.metadata.payment_type;
-    const expected = paymentType === "deposit" ? Number(quote.deposit_cents) : Number(quote.approved_total_cents);
+    const expected = paymentType === "deposit" ? Number(quote.deposit_cents) : paymentType === "balance" ? Number(quote.balance_cents) : Number(quote.approved_total_cents);
     if (!Number.isSafeInteger(due) || !Number.isSafeInteger(total) || due < 100 || total !== Number(quote.approved_total_cents) || due !== expected || session.amount_total !== due) throw new Error("Quote payment amount does not match the approved quote");
     const status = paymentType === "deposit" ? "deposit_paid" : "fully_paid";
     await db("grillz_quotes?quote_reference=eq." + encodeURIComponent(reference), "PATCH", { status, stripe_payment_intent_id: typeof session.payment_intent === "string" ? session.payment_intent : null, paid_at: now, updated_at: now });
