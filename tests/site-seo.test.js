@@ -389,21 +389,25 @@ test("precision 2D Grill Maker renderer parses and exposes 640 individual settin
   assert.match(renderer, /mr-sprinkle:select-stone-cell/);
 });
 
-test("customer-facing Grill Maker uses the approved flat 2D master design", () => {
+test("customer-facing Grill Maker uses the fixed-front 3D smile designer", () => {
   const html = read("pricing.html");
   const css = read("assets/grill-studio.css");
-  assert.match(html, /id="grillMaker2D"/);
-  assert.match(html, /assets\/grill-maker-2d\.js/);
-  assert.doesNotMatch(html, /id="grill3DViewport"/);
-  assert.doesNotMatch(html, /assets\/grill-studio-3d\.js/);
-  assert.doesNotMatch(html, /<script type="importmap">/);
-  assert.match(html, /40 positions/);
-  assert.match(html, /pointed fangs in the second position from each outer edge/);
-  assert.doesNotMatch(html, /fangs in positions two and seven/);
+  const renderer = read("assets/grill-studio-3d.js");
+  assert.match(html, /id="grill3DViewport"/);
+  assert.match(html, /assets\/grill-studio-3d\.js/);
+  assert.match(html, /<script type="importmap">/);
+  assert.match(html, /three@0\.187\.0/);
+  assert.match(html, /Fixed front-facing smile/);
+  assert.match(html, /id="grill3DStatus"/);
+  assert.match(html, /id="grill3DMaterialNote"/);
+  assert.doesNotMatch(html, /id="grillMaker2D"/);
+  assert.doesNotMatch(html, /assets\/grill-maker-2d\.js/);
+  assert.match(renderer, /camera\.position\.set\(0\.02, -4\.8, 0\.58\)/);
+  assert.doesNotMatch(renderer, /OrbitControls/);
   assert.match(html, /id="estimateStoneCount" type="number" min="0" max="640"/);
   assert.ok(read("assets/grill-stone-layout.js").includes("Math.min(640"), "stone layout supports up to 640 placements");
   assert.match(html, /stoneCellColors:/);
-  assert.match(css, /\.grill-maker-2d/);
+  assert.match(css, /\.grill-3d-viewport/);
   assert.match(html, /id="selectUpperTeeth"/);
   assert.match(html, /id="selectLowerTeeth"/);
 });
