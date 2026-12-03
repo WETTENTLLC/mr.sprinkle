@@ -583,7 +583,18 @@
                     <div id="estimateResult" class="estimate" aria-live="polite"></div>
                     <div class="grill-estimate-summary">
                         <h3>Ready to take this design forward?</h3>
-                        <p>Your selected teeth, metal, stone placements, enamel colors, artwork image and design notes will travel with your request. On the next page, you will only confirm your design, choose an appointment date and preferred time, and enter your contact details.</p>
+                        <p>For standard-priced designs, enter your email and choose full payment or a 50% deposit. Your order total is recalculated on the secure server. Custom artwork and quote-only selections continue to the quote request—no unapproved amount is charged.</p>
+                        <div id="grillzCheckoutControls" style="display:none;max-width:520px;margin:18px auto;text-align:left">
+                            <label for="grillzCheckoutEmail" style="display:block;color:#FFD700;font-weight:bold;margin:10px 0 6px">Email address</label>
+                            <input id="grillzCheckoutEmail" type="email" autocomplete="email" required placeholder="you@example.com" style="width:100%;padding:12px;background:#151515;border:1px solid #FFD700;border-radius:8px;color:#fff">
+                            <label for="grillzPaymentType" style="display:block;color:#FFD700;font-weight:bold;margin:14px 0 6px">Payment choice</label>
+                            <select id="grillzPaymentType" style="width:100%;padding:12px;background:#151515;border:1px solid #FFD700;border-radius:8px;color:#fff">
+                                <option value="full">Pay in full</option>
+                                <option value="deposit">Pay 50% deposit</option>
+                            </select>
+                            <button id="grillzCheckoutButton" type="button" class="cta-btn" style="width:100%;border:0;cursor:pointer">Continue to secure checkout</button>
+                            <p id="grillzCheckoutStatus" class="note" role="status" aria-live="polite"></p>
+                        </div>
                         <a id="estimateQuoteLink" class="cta-btn" href="mold-form.html?quote=configurator">Continue with this design</a>
                     </div>
                 </div>
@@ -1545,11 +1556,21 @@ Please let me know next steps!`);
 
         function renderEstimate(est) {
             result.replaceChildren();
+            const checkoutControls = document.getElementById('grillzCheckoutControls');
+            const checkoutButton = document.getElementById('grillzCheckoutButton');
+            const checkoutStatus = document.getElementById('grillzCheckoutStatus');
             if (!est.ok) {
                 result.textContent = est.error;
                 quoteLink.href = 'mold-form.html?quote=configurator';
+                checkoutControls.style.display = 'none';
+                checkoutButton.disabled = true;
                 return;
             }
+            const payable = est.status === 'estimate';
+            checkoutControls.style.display = payable ? 'block' : 'none';
+            checkoutButton.disabled = !payable;
+            quoteLink.textContent = payable ? 'Continue to appointment request' : 'Continue with custom quote request';
+            checkoutStatus.textContent = '';
             const list = document.createElement('ul');
             list.className = 'estimate-lines';
             est.lines.forEach(line => {
@@ -1854,6 +1875,54 @@ Please let me know next steps!`);
         }
         bindBookingHandoff(quoteLink);
         bindBookingHandoff(document.getElementById('customArtworkQuoteLink'));
+
+        document.getElementById('grillzCheckoutButton').addEventListener('click', async () => {
+            const button = document.getElementById('grillzCheckoutButton');
+            const status = document.getElementById('grillzCheckoutStatus');
+            const email = document.getElementById('grillzCheckoutEmail').value.trim();
+            const paymentType = document.getElementById('grillzPaymentType').value;
+            if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+                status.textContent = 'Enter a valid email address to continue.';
+                status.style.color = '#ffb3b3';
+                document.getElementById('grillzCheckoutEmail').focus();
+                return;
+            }
+            const config = window.__MrSprinkleGrillConfig;
+            if (!config) {
+                status.textContent = 'Your design is not ready yet. Please review your selections.';
+                return;
+            }
+            button.disabled = true;
+            button.textContent = 'Preparing secure checkout…';
+            status.textContent = 'Rechecking your design and creating your order securely.';
+            status.style.color = '#ccc';
+            try {
+                const response = await fetch('https://mr-sprinkle-stripe-backend-2xmtg640j-wettentllcs-projects.vercel.app/api/create-checkout-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ configuration: config, customerEmail: email, paymentType })
+                });
+                const data = await response.json();
+                if (!response.ok || !data.checkoutUrl) {
+                    if (data.quoteRequired) {
+                        status.textContent = 'This design needs a custom quote before payment. Continue with the quote request below.';
+                    } else {
+                        status.textContent = data.error || 'Checkout could not be started. Please contact Mr. Sprinkle.';
+                    }
+                    status.style.color = '#ffb3b3';
+                    button.disabled = false;
+                    button.textContent = 'Continue to secure checkout';
+                    return;
+                }
+                status.textContent = 'Your order is saved. Opening secure Stripe checkout…';
+                window.location.assign(data.checkoutUrl);
+            } catch (error) {
+                status.textContent = 'We could not connect to secure checkout. Please try again or contact Mr. Sprinkle.';
+                status.style.color = '#ffb3b3';
+                button.disabled = false;
+                button.textContent = 'Continue to secure checkout';
+            }
+        });
     })();
     </script>
     <script>
