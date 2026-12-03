@@ -118,6 +118,32 @@ async function processGrillz(session, eventType) {
   }
   return true;
 }
+async function processGrillzQuote(session, eventType) {
+  if (session.metadata?.product_type !== "grillz_quote") return false;
+  const reference = session.metadata.quote_reference;
+  if (!reference) throw new Error("Grillz quote payment is missing its reference");
+  const rows = await db("grillz_quotes?quote_reference=eq." + encodeURIComponent(reference));
+  const quote = rows[0];
+  if (!quote) throw new Error("Grillz quote record was not found");
+  if (quote.stripe_checkout_session_id && quote.stripe_checkout_session_id !== session.id) throw new Error("Quote checkout session does not match its quote");
+  const now = new Date().toISOString();
+  if (eventType === "checkout.session.expired" || eventType === "checkout.session.async_payment_failed") {
+    if (!["fully_paid", "deposit_paid"].includes(quote.status)) {
+      await db("grillz_quotes?quote_reference=eq." + encodeURIComponent(reference), "PATCH", { status: "quote_sent", stripe_checkout_session_id: null, updated_at: now });
+    }
+    return true;
+  }
+  if (session.payment_status === "paid") {
+    const due = Number(session.metadata.amount_due_cents);
+    const total = Number(session.metadata.total_amount_cents);
+    const paymentType = session.metadata.payment_type;
+    const expected = paymentType === "deposit" ? Number(quote.deposit_cents) : Number(quote.approved_total_cents);
+    if (!Number.isSafeInteger(due) || !Number.isSafeInteger(total) || due < 100 || total !== Number(quote.approved_total_cents) || due !== expected || session.amount_total !== due) throw new Error("Quote payment amount does not match the approved quote");
+    const status = paymentType === "deposit" ? "deposit_paid" : "fully_paid";
+    await db("grillz_quotes?quote_reference=eq." + encodeURIComponent(reference), "PATCH", { status, stripe_payment_intent_id: typeof session.payment_intent === "string" ? session.payment_intent : null, paid_at: now, updated_at: now });
+  }
+  return true;
+}
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -157,6 +183,10 @@ module.exports = async function handler(req, res) {
     if (await processGrillz(session, event.type)) {
       await db(eventPath, "PATCH", { processing_status: "processed", processed_at: new Date().toISOString(), last_error: null });
       return res.status(200).json({ received: true, grillzOrder: true });
+    }
+    if (await processGrillzQuote(session, event.type)) {
+      await db(eventPath, "PATCH", { processing_status: "processed", processed_at: new Date().toISOString(), last_error: null });
+      return res.status(200).json({ received: true, grillzQuote: true });
     }
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const fulfilled = await fulfillGiftCard(session);
