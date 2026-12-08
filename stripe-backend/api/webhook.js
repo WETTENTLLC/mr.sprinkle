@@ -68,6 +68,10 @@ async function fulfillGiftCard(session) {
   const email = session.customer_details?.email || session.customer_email;
   if (!Number.isSafeInteger(face) || face < 10000 || face > 150000 || face % 5000 !== 0) throw new Error("Invalid gift card face value");
   if (!email) throw new Error("Paid gift card checkout has no customer email");
+  const recipientEmail = typeof session.metadata.recipient_email === "string" && session.metadata.recipient_email.trim()
+    ? session.metadata.recipient_email.trim()
+    : email;
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipientEmail)) throw new Error("Paid gift card checkout has an invalid recipient email");
   let cards = await db("gift_cards?stripe_checkout_session_id=eq." + encodeURIComponent(session.id));
   let code;
   if (cards.length) {
@@ -88,7 +92,7 @@ async function fulfillGiftCard(session) {
     gift_card_id: cards[0].id, transaction_type: "issuance", amount_cents: face,
     idempotency_key: "issue:" + session.id, reference: session.id
   });
-  await sendGiftCard(email, code, face);
+  await sendGiftCard(recipientEmail, code, face);
   return true;
 }
 async function notifyPriorityGrillzOrder(order, session) {
