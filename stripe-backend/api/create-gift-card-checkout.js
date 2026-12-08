@@ -30,7 +30,7 @@ module.exports = async function handler(req, res) {
     const email = String(req.body.email || "").trim();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({error:"Enter a valid email address for gift-card delivery."});
     const recipientEmail = String(req.body.recipientEmail || email).trim();
-    if (!recipientEmail || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipientEmail)) return res.status(400).json({error:"Enter a valid recipient email address."});
+    if (!recipientEmail || !/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(recipientEmail)) return res.status(400).json({error:"Enter a valid recipient email address."});
     const ref = crypto.randomUUID();
     const pay = Math.round(face * 90);
     const session = await stripe().checkout.sessions.create({
