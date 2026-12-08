@@ -738,7 +738,7 @@
                         </div>
                         <p id="grillzDepositStatus" role="status" aria-live="polite"></p>
                     </section>
-                    <button type="submit" id="moldFormSubmitButton" class="submit-btn">Request Appointment &amp; Confirm Design</button>
+                    <button type="submit" id="moldFormLegacySubmitButton" class="submit-btn">Request Appointment &amp; Confirm Design</button>
                 </form>
             </div>
         </div>
@@ -798,15 +798,19 @@
         let customArtworkRequested = urlParams.get('customArtwork') === 'true';
         let artworkRestorePromise = Promise.resolve();
         const bookingDesignIntro = document.getElementById('configuratorBookingIntro');
-        const bookingSubmitButton = document.getElementById('moldFormSubmitButton');
+        const grillzContactSubmitButton = document.getElementById('moldFormSubmitButton');
+        const legacySubmitButton = document.getElementById('moldFormLegacySubmitButton');
+        const bookingSubmitButton = isConfiguratorBooking ? grillzContactSubmitButton : legacySubmitButton;
         const grillzOrderActions = document.getElementById('grillzOrderActions');
         const grillzDepositButton = document.getElementById('grillzDepositButton');
         const grillzDepositStatus = document.getElementById('grillzDepositStatus');
         if (isConfiguratorBooking) {
             grillzOrderActions.hidden = false;
             bookingSubmitButton.textContent = 'Request a Conversation';
+            legacySubmitButton.hidden = true;
         } else {
             grillzOrderActions.hidden = true;
+            legacySubmitButton.hidden = false;
         }
 
         const validToothNumbers = new Set(Array.from(document.querySelectorAll('.tooth'), tooth => tooth.dataset.tooth));
