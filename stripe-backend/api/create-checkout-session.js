@@ -88,6 +88,16 @@ module.exports = async function handler(req, res) {
     const paymentType = body.paymentType === "deposit" ? "deposit" : body.paymentType === "full" ? "full" : null;
     if (!paymentType) return res.status(400).json({ error: "Choose full payment or a 50% deposit." });
 
+    const customerName = typeof body.customerName === "string" ? body.customerName.trim().slice(0, 160) : "";
+    const customerPhone = typeof body.customerPhone === "string" ? body.customerPhone.trim().slice(0, 40) : "";
+    const appointment = body.appointment && typeof body.appointment === "object" ? body.appointment : {};
+    const appointmentMode = typeof appointment.mode === "string" ? appointment.mode.slice(0, 40) : "";
+    const appointmentDate = typeof appointment.date === "string" ? appointment.date.slice(0, 10) : "";
+    const appointmentTime = typeof appointment.time === "string" ? appointment.time.slice(0, 5) : "";
+    if (paymentType === "deposit" && (!customerName || !customerPhone || !/^\\d{4}-\\d{2}-\\d{2}$/.test(appointmentDate) || !/^\\d{2}:\\d{2}$/.test(appointmentTime))) {
+      return res.status(400).json({ error: "Please provide your name, phone number, and preferred appointment date and time before paying the deposit." });
+    }
+
     const amounts = paymentAmounts(estimate.total, paymentType);
     if (!amounts || amounts.totalCents < 100 || amounts.dueCents < 100) {
       return res.status(400).json({ error: "The calculated order total is invalid." });
@@ -112,6 +122,9 @@ module.exports = async function handler(req, res) {
         amount_due_cents: amounts.dueCents,
         balance_due_cents: amounts.totalCents - amounts.dueCents,
         payment_type: paymentType,
+        priority: paymentType === "deposit" ? "high" : "normal",
+        customer_details: { name: customerName, phone: customerPhone, email: customerEmail },
+        appointment: { mode: appointmentMode, date: appointmentDate, time: appointmentTime },
         summary: description
       }
     });
@@ -141,6 +154,7 @@ module.exports = async function handler(req, res) {
         source: "mrsprinklereno.com",
         pricing_version: estimate.version,
         payment_type: paymentType,
+        priority: paymentType === "deposit" ? "high" : "normal",
         total_amount_cents: String(amounts.totalCents),
         amount_due_cents: String(amounts.dueCents)
       },
