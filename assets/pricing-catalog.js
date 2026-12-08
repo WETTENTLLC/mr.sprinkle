@@ -100,6 +100,21 @@ const catalog = Object.freeze({
         openFace: "Open face / Window cut",
         deepBar: "Deep / Bar cut"
     }),
+    // The 12 engraved patterns documented in the owner's GoldTeethUSA reference.
+    cutStyles: Object.freeze({
+        crissCross: Object.freeze({ label: "Criss Cross", description: "Diagonal intersecting grooves form a raised diamond and X-shaped lattice with sharp facets." }),
+        diamond: Object.freeze({ label: "Diamond", description: "Large raised diamond-shaped pyramid facets arranged in diagonal rows." }),
+        dust: Object.freeze({ label: "Dust", description: "A fine, dense, granular speckled finish with a sand-like texture." }),
+        threeDDust: Object.freeze({ label: "3D Dust", description: "Bold diagonal raised bands with a glittering dusted texture between them." }),
+        invisible: Object.freeze({ label: "Invisible", description: "A grid of small raised rectangular blocks in a basketweave-like pattern." }),
+        lines: Object.freeze({ label: "Lines", description: "Fine diagonal parallel lines and crosshatching form tiny diamond shapes." }),
+        princess: Object.freeze({ label: "Princess", description: "Dense rows of small square and pyramid facets create a glittering checkerboard effect." }),
+        starburst: Object.freeze({ label: "Starburst", description: "Sharp, elongated triangular facets fan outward diagonally." }),
+        sunburst: Object.freeze({ label: "Sunburst", description: "Triangular facets radiate outward from a central point like sun rays." }),
+        trillion: Object.freeze({ label: "Trillion", description: "Rows of rounded, domed, bubbly-looking facets." }),
+        wave: Object.freeze({ label: "Wave", description: "Stacked chevron and V-shaped waves run across the cap." }),
+        zigzag: Object.freeze({ label: "Zigzag", description: "A sharp zigzag pattern of triangular facets." })
+    }),
     rules: Object.freeze({
         // Owner decision Nov 20, 2026: any tooth count is priced per tooth.
         grillzPricing: "perTooth",
