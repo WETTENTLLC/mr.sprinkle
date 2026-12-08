@@ -207,7 +207,6 @@
 - Silver Grillz
 - Gold Press-On Nails
 - Mobile Service
-- Tooth Gems
 
 **Brands/Materials:**
 - 14K Gold

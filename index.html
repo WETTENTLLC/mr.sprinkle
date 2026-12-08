@@ -402,6 +402,7 @@
       <ul>
         <li><a href="/#home">Home</a></li>
         <li><a href="index.html#services">Shop Grillz</a></li>
+        <li><a href="chains.html">Chains</a></li>
         <li><a href="press-on-nails.html">Press-On Nails</a></li>
         <li><a href="pricing.html#configurator">Pricing</a></li>
         <li><a href="index.html#gallery">Gallery</a></li>
@@ -510,14 +511,6 @@
                         <p>A mobile service offering, separate from the Reno appointment location. Ask about availability and details.</p>
                         <span class="turnaround">Appointment required.</span>
                         <p style="color:#FFD700;font-weight:bold;margin-top:10px">Ask About Mobile Service →</p>
-                    </div>
-                    </a>
-                    <a href="mold-form.html?quote=tooth-gems" style="text-decoration:none;color:inherit">
-                    <div class="service-card">
-                        <h3>Tooth Gems</h3>
-                        <p>Design options and pricing are discussed with you before an order is accepted.</p>
-                        <span class="turnaround">Quote-based service.</span>
-                        <p style="color:#FFD700;font-weight:bold;margin-top:10px">Request a Quote →</p>
                     </div>
                     </a>
                     <a href="mold-form.html?quote=custom-jewelry" style="text-decoration:none;color:inherit">
@@ -724,7 +717,6 @@
                                 <option value="mobile-mold">Mobile mold service</option>
                                 <option value="custom-jewelry">Custom jewelry — quote-based</option>
                                 <option value="wett-accessories">WETT accessories</option>
-                                <option value="tooth-gems">Tooth gems — quote-based</option>
                             </select>
                             <select id="location" name="location" required>
                                 <option value="">Choose request type</option>
@@ -766,13 +758,10 @@
         </section>
 </main>
 
-    <!-- Sticky CTA Bar -->
-    <div id="sticky-cta" class="sticky-cta">
-        <div class="sticky-content">
-            <span class="sticky-text">📱 Ready for your custom grillz?</span>
-            <a href="sms:+15302140676" class="sticky-btn">Text (530) 214-0676</a>
-            <button onclick="scrollToForm()" class="sticky-btn secondary">Get FREE Quote</button>
-        </div>
+    <!-- Compact, dismissible quote prompt -->
+    <div id="sticky-cta" class="sticky-cta" role="region" aria-label="Quick quote">
+        <a href="sms:+15302140676?&body=Hi%20Mr.%20Sprinkle%2C%20I%27d%20like%20a%20quote." class="sticky-btn">Text For A Quote</a>
+        <button id="dismissStickyCta" class="sticky-dismiss" type="button" aria-label="Dismiss quote banner">×</button>
     </div>
 
     <footer>
@@ -796,7 +785,7 @@
                     <p>Custom Gold Grillz</p>
                     <p>Custom gold press-on nails · made-to-measure</p>
                     <p>Mobile mold service (separate offering)</p>
-                    <p>Custom jewelry · WETT accessories · Tooth gems</p>
+                    <p>Custom jewelry · WETT accessories</p>
                 </div>
             </div>
             <div class="footer-bottom">
@@ -812,6 +801,17 @@
         <img id="lightboxImg" alt="Expanded product image preview" style="max-width:90%;max-height:90vh;border-radius:10px;border:3px solid #FFD700;object-fit:contain">
         <p style="position:absolute;bottom:30px;color:#FFD700;font-size:1rem">Click anywhere to close</p>
     </div>
+
+    <script>
+        (function () {
+            const banner = document.getElementById('sticky-cta');
+            const close = document.getElementById('dismissStickyCta');
+            if (!banner || !close) return;
+            close.addEventListener('click', function () {
+                banner.classList.add('is-dismissed');
+            });
+        })();
+    </script>
 
     <!-- Lead Capture & Analytics Script -->
     <script>
