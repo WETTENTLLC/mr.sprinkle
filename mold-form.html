@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- Primary SEO Meta Tags -->
-    <title>Book an Appointment or Request a Custom Quote | Mr. Sprinkle</title>
+    <title>Confirm Your Design &amp; Request an Appointment | Mr. Sprinkle</title>
     <meta name="description" content="Request a custom grillz appointment or quote in Reno, Nevada. Customers in Sparks and nearby Northern Nevada communities may inquire; mobile mold and shipping availability are confirmed individually.">
     <meta name="keywords" content="gold grillz mold form, custom grillz appointment Reno, dental mold booking Nevada, gold teeth consultation, Mr Sprinkle booking">
     <meta name="robots" content="index, follow">
@@ -398,7 +398,7 @@
 <body>
     <div class="nav-bar" style="background: rgba(26, 26, 26, 0.9); padding: 15px 0; margin-bottom: 20px; border-radius: 10px; text-align: center; position: fixed; top: 60px; left: 0; right: 0; z-index: 999;">
         <a href="/#home" style="color: #FFD700; text-decoration: none; margin: 0 20px; font-weight: bold; transition: color 0.3s;">🏠 Home</a>
-        <a href="pricing.html" style="color: #FFD700; text-decoration: none; margin: 0 20px; font-weight: bold; transition: color 0.3s;">Pricing</a>
+        <a href="pricing.html#configurator" style="color: #FFD700; text-decoration: none; margin: 0 20px; font-weight: bold; transition: color 0.3s;">Design &amp; Pricing</a>
         <a href="mold-form.html" style="color: #FFD700; text-decoration: none; margin: 0 20px; font-weight: bold; transition: color 0.3s;">Book Appointment</a>
     </div>
     <header class="ms-site-header">
@@ -417,7 +417,7 @@
         <li><a href="/#gallery">Gallery</a></li>
         <li><a href="/#about">About</a></li>
         <li><a href="service-areas.html">Service Areas</a></li>
-        <li><a class="ms-nav-cta" href="mold-form.html">Book Appointment</a></li>
+        <li><a class="ms-nav-cta" href="pricing.html#configurator">Design &amp; Book</a></li>
       </ul>
       
     </nav>
@@ -463,12 +463,12 @@
                 <a href="gift-card.html" style="background:#000;color:#FFD700;padding:12px 30px;font-size:1em;border-radius:8px;display:inline-block;text-decoration:none;font-weight:bold">🎉 BUY A GIFT CARD 🎉</a>
             </div>
             
-            <div class="instructions" id="legacyToothInstructions">
+            <div class="instructions" id="legacyToothInstructions" hidden>
                 <h2>Instructions</h2>
                 <p>For a grillz appointment request, click the teeth you are interested in. Tooth selection helps start the conversation and does not determine the final design or price.</p>
             </div>
             
-            <div class="tooth-legend" id="legacyToothLegend">
+            <div class="tooth-legend" id="legacyToothLegend" hidden>
                 <h3 style="color: #FFD700; margin-bottom: 10px;">🦷 Tooth Guide</h3>
                 <div class="legend-grid">
                     <div class="legend-item"><strong>Upper Jaw (Top):</strong></div>
@@ -482,9 +482,9 @@
             </div>
 
             <div class="form-container" id="toothSelectionPanel">
-                <h2 id="legacyToothHeading">Select Your Teeth</h2>
+                <h2 id="legacyToothHeading" hidden>Select Your Teeth</h2>
                 
-                <div class="tooth-diagram" id="legacyToothDiagram">
+                <div class="tooth-diagram" id="legacyToothDiagram" hidden>
                     <div class="jaw-label">Upper Jaw</div>
                     <div class="jaw-row upper-jaw" aria-label="Upper jaw teeth">
                         <button class="tooth" type="button" data-tooth="18" aria-pressed="false" aria-label="Upper right tooth 18">18</button>
@@ -526,7 +526,7 @@
                     </div>
                 </div>
 
-                <div class="selected-teeth" id="legacySelectedTeeth">
+                <div class="selected-teeth" id="legacySelectedTeeth" hidden>
                     <label>Selected Teeth:</label>
                     <div id="selectedTeethList">None selected</div>
                 </div>
@@ -710,6 +710,13 @@
         </div>
     </main>
 
+    <script>
+    // Grillz design and all published pricing now live in Sprinkle Studio.
+    // Keep quote-specific and mold-kit handoffs intact; route a bare booking visit to the designer first.
+    if (!window.location.search && !window.location.hash) {
+        window.location.replace('pricing.html#configurator');
+    }
+    </script>
     <script src="form-to-admin.js"></script>
     <script src="assets/pricing-catalog.js?v=20261124-approved-pair-addons"></script>
     <script src="assets/grill-estimate.js"></script>
