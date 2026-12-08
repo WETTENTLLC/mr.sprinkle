@@ -412,21 +412,26 @@ textarea {
 /* Sticky CTA */
 .sticky-cta {
     position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: rgba(0, 0, 0, 0.9);
-    padding: 1rem;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    padding: 7px 42px 7px 10px;
     z-index: 1000;
     display: none;
+    background: rgba(8, 8, 8, 0.94);
+    border: 1px solid rgba(255, 215, 0, 0.55);
+    border-radius: 999px;
+    box-shadow: 0 6px 24px rgba(0,0,0,.4);
 }
-
-.sticky-content {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 1rem;
-    flex-wrap: wrap;
+.sticky-cta.is-dismissed { display: none !important; }
+.sticky-cta .sticky-btn { display:inline-block; padding:9px 18px; border-radius:999px; white-space:nowrap; }
+.sticky-dismiss {
+    position:absolute; right:7px; top:50%; transform:translateY(-50%);
+    width:28px; height:28px; padding:0; border:0; border-radius:50%;
+    color:#e9dfc4; background:rgba(255,255,255,.12); font-size:21px;
+    line-height:1; cursor:pointer;
 }
 
 .sticky-btn {
