@@ -155,7 +155,7 @@ async function processGrillz(session, eventType) {
       payment_intent_id: typeof session.payment_intent === "string" ? session.payment_intent : null,
       paid_at: now, updated_at: now
     });
-    if (paymentType === "deposit" && order.status !== "deposit_paid") {
+    if (paymentType === "deposit") {
       await notifyPriorityGrillzOrder({ ...order, ...(updatedRows[0] || {}), status: nextStatus }, session);
     }
   }
