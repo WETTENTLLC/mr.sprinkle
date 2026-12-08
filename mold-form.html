@@ -387,6 +387,18 @@
 #configuratorBookingIntro[hidden],#estimateBox[hidden]{display:none!important}
 #appointmentDate:focus,#preferredTime:focus{border-color:#FFD700}
 #moldFormSubmitButton:disabled{opacity:.55;cursor:wait;transform:none}
+.grillz-final-actions{margin:24px 0;padding:20px;border:1px solid #b99a5b;border-radius:14px;background:linear-gradient(145deg,#17140d,#090909)}
+.grillz-final-actions h2{color:#e7c875;text-align:left;margin-bottom:8px}
+.grillz-final-actions>p{color:#ccc;margin-bottom:16px}
+.grillz-final-actions__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.grillz-final-action{padding:17px;border:1px solid #645431;border-radius:10px;background:#111}
+.grillz-final-action h3{color:#e7c875;margin-bottom:7px}
+.grillz-final-action p{color:#bbb;font-size:.9rem;line-height:1.5;margin-bottom:12px}
+.grillz-final-action button,.grillz-final-action a{display:block;width:100%;text-align:center;text-decoration:none;border:0;border-radius:7px;padding:13px;background:#d4af37;color:#080808;font-weight:800;cursor:pointer}
+.grillz-final-action--priority{border-color:#d4af37;box-shadow:0 0 18px rgba(212,175,55,.12)}
+.grillz-final-action--contact button{background:#242424;color:#f3d778;border:1px solid #8a713e}
+#grillzDepositStatus{margin-top:12px;color:#f3d778;min-height:22px}
+@media(max-width:640px){.grillz-final-actions{padding:14px}.grillz-final-actions__grid{grid-template-columns:1fr}}
 @media(max-width:600px){
   .booking-design-summary{padding:15px}
   .booking-artwork-preview{flex-direction:column}
@@ -704,7 +716,29 @@
                     <input type="hidden" name="_subject" value="NEW MOLD REQUEST - Dental Form Submission">
                     
                     <p id="formStatus" role="status" aria-live="polite"></p>
-                    <button type="submit" id="moldFormSubmitButton" class="submit-btn">Request Appointment &amp; Confirm Design</button>
+                    <section id="grillzOrderActions" class="grillz-final-actions" hidden>
+                        <h2>Choose how you would like to proceed</h2>
+                        <p>Your grill design and appointment preferences are ready. Secure a priority place with a 50% deposit, purchase a gift card, or ask our team to contact you.</p>
+                        <div class="grillz-final-actions__grid">
+                            <article class="grillz-final-action grillz-final-action--priority">
+                                <h3>Pay 50% Deposit</h3>
+                                <p>Reserve your configured grill. Your deposit is credited toward the final balance and a confirmed payment moves your order into the high-priority queue.</p>
+                                <button type="button" id="grillzDepositButton">Secure My Grill — Pay 50%</button>
+                            </article>
+                            <article class="grillz-final-action">
+                                <h3>Buy a Gift Card</h3>
+                                <p>Purchase a gift card for yourself or someone else. Choose the email address that should receive the gift card.</p>
+                                <a href="gift-card.html" target="_blank" rel="noopener">Buy a Gift Card</a>
+                            </article>
+                            <article class="grillz-final-action grillz-final-action--contact">
+                                <h3>Request to Speak With Someone</h3>
+                                <p>Send your design and contact details without paying. Our team will follow up to discuss the next steps.</p>
+                                <button type="submit" id="moldFormSubmitButton" class="submit-btn">Request a Conversation</button>
+                            </article>
+                        </div>
+                        <p id="grillzDepositStatus" role="status" aria-live="polite"></p>
+                    </section>
+                    <button type="submit" id="moldFormLegacySubmitButton" class="submit-btn">Request Appointment &amp; Confirm Design</button>
                 </form>
             </div>
         </div>
@@ -720,6 +754,18 @@
     <script src="form-to-admin.js"></script>
     <script src="assets/pricing-catalog.js?v=20261208-cut-styles"></script>
     <script src="assets/grill-estimate.js?v=20261208-cut-style-handoff"></script>
+    <script>
+    (() => {
+        const productionHosts = new Set([
+            'mrsprinklereno.com', 'www.mrsprinklereno.com',
+            'mrsprinkle.vercel.app', 'mrsprinkle-wettentllcs-projects.vercel.app',
+            'mrsprinkle-git-master-wettentllcs-projects.vercel.app'
+        ]);
+        window.MrSprinkleGrillApiBase = productionHosts.has(window.location.hostname)
+            ? 'https://mr-sprinkle-stripe-backend.vercel.app'
+            : 'https://mr-sprinkle-stripe-backend-git-feat-600f98-wettentllcs-projects.vercel.app';
+    })();
+    </script>
     <script src="assets/grill-artwork-handoff.js?v=20261122-booking-handoff-v1"></script>
     <script>
         let selectedTeeth = [];
@@ -764,7 +810,20 @@
         let customArtworkRequested = urlParams.get('customArtwork') === 'true';
         let artworkRestorePromise = Promise.resolve();
         const bookingDesignIntro = document.getElementById('configuratorBookingIntro');
-        const bookingSubmitButton = document.getElementById('moldFormSubmitButton');
+        const grillzContactSubmitButton = document.getElementById('moldFormSubmitButton');
+        const legacySubmitButton = document.getElementById('moldFormLegacySubmitButton');
+        const bookingSubmitButton = isConfiguratorBooking ? grillzContactSubmitButton : legacySubmitButton;
+        const grillzOrderActions = document.getElementById('grillzOrderActions');
+        const grillzDepositButton = document.getElementById('grillzDepositButton');
+        const grillzDepositStatus = document.getElementById('grillzDepositStatus');
+        if (isConfiguratorBooking) {
+            grillzOrderActions.hidden = false;
+            bookingSubmitButton.textContent = 'Request a Conversation';
+            legacySubmitButton.hidden = true;
+        } else {
+            grillzOrderActions.hidden = true;
+            legacySubmitButton.hidden = false;
+        }
 
         const validToothNumbers = new Set(Array.from(document.querySelectorAll('.tooth'), tooth => tooth.dataset.tooth));
         const requestedTeeth = (urlParams.get('teeth') || '')
@@ -862,6 +921,7 @@
                 });
                 if (!current.teeth.length && incoming.teeth.length) { current.upperCount = 0; current.lowerCount = 0; }
                 const est = E.calculate(current);
+                window.__MrSprinkleBookingConfig = current;
                 estimateBox.hidden = false;
                 estimateBody.replaceChildren();
                 const c = est.config;
@@ -1000,6 +1060,63 @@
             }
         });
 
+        // Deposit checkout is created only from the saved configurator design.
+        grillzDepositButton.addEventListener('click', async function () {
+            if (!isConfiguratorBooking) return;
+            await artworkRestorePromise;
+            const form = document.getElementById('moldForm');
+            if (!form.reportValidity()) return;
+            if (!document.getElementById('appointmentDate').value || !document.getElementById('preferredTime').value) {
+                grillzDepositStatus.textContent = 'Please choose your preferred appointment date and time before paying the deposit.';
+                return;
+            }
+            if (!document.getElementById('healthAcknowledgment').checked) {
+                alert('Please acknowledge the health risks and safety policies before continuing.');
+                return;
+            }
+            if (!window.__MrSprinkleBookingConfig || typeof window.MrSprinkleGrillApiBase !== 'string') {
+                grillzDepositStatus.textContent = 'Your saved design is not available. Please return to the designer and continue again.';
+                return;
+            }
+            grillzDepositButton.disabled = true;
+            grillzDepositButton.textContent = 'Preparing secure checkout…';
+            grillzDepositStatus.textContent = 'Recalculating your grill total and creating your deposit order securely.';
+            try {
+                const response = await fetch(window.MrSprinkleGrillApiBase + '/api/create-checkout-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        configuration: window.__MrSprinkleBookingConfig,
+                        customerEmail: document.getElementById('email').value.trim(),
+                        customerName: document.getElementById('customerName').value.trim(),
+                        customerPhone: document.getElementById('phone').value.trim(),
+                        appointment: {
+                            mode: document.getElementById('appointmentMode').value,
+                            date: document.getElementById('appointmentDate').value,
+                            time: document.getElementById('preferredTime').value
+                        },
+                        paymentType: 'deposit'
+                    })
+                });
+                const data = await response.json();
+                if (!response.ok || !data.checkoutUrl) {
+                    grillzDepositStatus.textContent = data.quoteRequired
+                        ? 'This design needs a custom quote before a deposit can be accepted. Choose Request a Conversation and our team will prepare your quote.'
+                        : (data.error || 'Secure checkout could not be started. Please try again.');
+                    grillzDepositButton.disabled = false;
+                    grillzDepositButton.textContent = 'Secure My Grill — Pay 50%';
+                    return;
+                }
+                grillzDepositStatus.textContent = 'Your order ' + data.orderReference + ' is saved. Opening secure Stripe checkout…';
+                window.location.assign(data.checkoutUrl);
+            } catch (error) {
+                console.error('Grillz deposit checkout failed:', error);
+                grillzDepositStatus.textContent = 'We could not connect to secure checkout. Your order has not been marked as paid. Please try again or request a conversation.';
+                grillzDepositButton.disabled = false;
+                grillzDepositButton.textContent = 'Secure My Grill — Pay 50%';
+            }
+        });
+
         // Form submission
         document.getElementById('moldForm').addEventListener('submit', async function(e) {
             if (isConfiguratorBooking) await artworkRestorePromise;
@@ -1125,7 +1242,7 @@
                 this.dataset.submitting = 'false';
                 bookingSubmitButton.disabled = false;
                 bookingSubmitButton.textContent = isConfiguratorBooking
-                    ? 'Request My Appointment & Confirm Design'
+                    ? 'Request a Conversation'
                     : 'Request Appointment & Confirm Design';
                 statusMessage.textContent =
                     'Your request was not confirmed as delivered. Please try again or text (530) 214-0676. Your design has not been marked as submitted.';

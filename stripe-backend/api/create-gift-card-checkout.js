@@ -29,6 +29,8 @@ module.exports = async function handler(req, res) {
     if (!Number.isInteger(face) || face < 100 || face > 1500 || (face - 100) % 50 !== 0) return res.status(400).json({error:"Choose $100 to $1,500 in $50 increments."});
     const email = String(req.body.email || "").trim();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({error:"Enter a valid email address for gift-card delivery."});
+    const recipientEmail = String(req.body.recipientEmail || email).trim();
+    if (!recipientEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)) return res.status(400).json({error:"Enter a valid recipient email address."});
     const ref = crypto.randomUUID();
     const pay = Math.round(face * 90);
     const session = await stripe().checkout.sessions.create({
@@ -36,7 +38,7 @@ module.exports = async function handler(req, res) {
       line_items:[{quantity:1,price_data:{currency:"usd",unit_amount:pay,product_data:{name:"Mr. Sprinkle Gift Card",description:"Gift card face value $"+face.toFixed(2)+" (10% promotional discount)"}}}],
       customer_email:email,
       client_reference_id:ref,
-      metadata:{product_type:"gift_card",gift_card_reference:ref,face_value_cents:String(face*100),discount_percent:"10"},
+      metadata:{product_type:"gift_card",gift_card_reference:ref,face_value_cents:String(face*100),discount_percent:"10",recipient_email:recipientEmail},
       payment_intent_data:{statement_descriptor_suffix:"GRILLZ USA",metadata:{product_type:"gift_card",gift_card_reference:ref}},
       success_url:"https://mrsprinklereno.com/gift-card-success.html?session_id={CHECKOUT_SESSION_ID}",
       cancel_url:"https://mrsprinklereno.com/gift-card.html"

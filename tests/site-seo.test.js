@@ -503,3 +503,20 @@ test("Grill Maker status uses correct singular and plural tooth terminology", ()
   assert.doesNotMatch(model, /selected tooth" \+ \(count === 1 \? "" : "s"\)/);
   assert.doesNotMatch(pricing, /target tooth\/tooth surfaces/);
 });
+
+
+test("final Grill Maker booking page offers deposit, gift card, and conversation paths", () => {
+  const form = read("mold-form.html");
+  const checkout = read("stripe-backend/api/create-checkout-session.js");
+  const webhook = read("stripe-backend/api/webhook.js");
+  const giftCard = read("gift-card.html");
+  assert.match(form, /Pay 50% Deposit/);
+  assert.match(form, /Buy a Gift Card/);
+  assert.match(form, /Request a Conversation/);
+  assert.match(form, /api\/create-checkout-session/);
+  assert.match(checkout, /paymentType: paymentType|payment_type: paymentType/);
+  assert.match(checkout, /priority: paymentType === "deposit" \? "high"/);
+  assert.match(webhook, /paymentType === "deposit" \? "deposit_paid"/);
+  assert.match(webhook, /HIGH PRIORITY — 50% GRILLZ DEPOSIT PAID/);
+  assert.match(giftCard, /recipientEmail/);
+});

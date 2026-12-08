@@ -68,6 +68,10 @@ async function fulfillGiftCard(session) {
   const email = session.customer_details?.email || session.customer_email;
   if (!Number.isSafeInteger(face) || face < 10000 || face > 150000 || face % 5000 !== 0) throw new Error("Invalid gift card face value");
   if (!email) throw new Error("Paid gift card checkout has no customer email");
+  const recipientEmail = typeof session.metadata.recipient_email === "string" && session.metadata.recipient_email.trim()
+    ? session.metadata.recipient_email.trim()
+    : email;
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(recipientEmail)) throw new Error("Paid gift card checkout has an invalid recipient email");
   let cards = await db("gift_cards?stripe_checkout_session_id=eq." + encodeURIComponent(session.id));
   let code;
   if (cards.length) {
@@ -88,8 +92,41 @@ async function fulfillGiftCard(session) {
     gift_card_id: cards[0].id, transaction_type: "issuance", amount_cents: face,
     idempotency_key: "issue:" + session.id, reference: session.id
   });
-  await sendGiftCard(email, code, face);
+  await sendGiftCard(recipientEmail, code, face);
   return true;
+}
+async function notifyPriorityGrillzOrder(order, session) {
+  const snapshot = order.estimate_snapshot || {};
+  const customer = snapshot.customer_details || {};
+  const appointment = snapshot.appointment || {};
+  const total = Number(snapshot.total_cents || snapshot.total_amount_cents || session.metadata.total_amount_cents);
+  const paid = Number(session.amount_total || 0);
+  const remaining = Math.max(0, total - paid);
+  const summary = snapshot.summary || "Design summary is available in the saved order record.";
+  const transporter = nodemailer.createTransport({
+    host: "smtp.gmail.com", port: 465, secure: true,
+    auth: { user: process.env.GMAIL_USER, pass: process.env.GMAIL_APP_PASSWORD }
+  });
+  await transporter.sendMail({
+    from: process.env.GIFT_CARD_FROM_EMAIL,
+    to: "wettentertainmentllc@gmail.com",
+    subject: "HIGH PRIORITY — 50% GRILLZ DEPOSIT PAID — " + order.order_reference,
+    text: [
+      "A customer has paid the 50% deposit. Move this order to the high-priority queue.",
+      "Order reference: " + order.order_reference,
+      "Customer: " + (customer.name || "Not provided"),
+      "Email: " + (customer.email || order.customer_email || ""),
+      "Phone: " + (customer.phone || "Not provided"),
+      "Appointment mode: " + (appointment.mode || "Not provided"),
+      "Preferred appointment: " + [appointment.date, appointment.time].filter(Boolean).join(" "),
+      "Deposit paid: $" + (paid / 100).toFixed(2),
+      "Estimated total: $" + (total / 100).toFixed(2),
+      "Remaining balance: $" + (remaining / 100).toFixed(2),
+      "",
+      "Design details:",
+      summary
+    ].join("\n")
+  });
 }
 async function processGrillz(session, eventType) {
   if (session.metadata?.product_type !== "grillz_order") return false;
@@ -101,20 +138,26 @@ async function processGrillz(session, eventType) {
   if (order.stripe_checkout_session_id && order.stripe_checkout_session_id !== session.id) throw new Error("Grillz checkout session does not match its order");
   const now = new Date().toISOString();
   if (eventType === "checkout.session.expired") {
-    if (order.status !== "paid") await db("orders?order_reference=eq." + encodeURIComponent(reference), "PATCH", { status: "expired", updated_at: now });
+    if (!["paid", "deposit_paid"].includes(order.status)) await db("orders?order_reference=eq." + encodeURIComponent(reference), "PATCH", { status: "expired", updated_at: now });
   } else if (eventType === "checkout.session.async_payment_failed") {
-    if (order.status !== "paid") await db("orders?order_reference=eq." + encodeURIComponent(reference), "PATCH", { status: "payment_failed", updated_at: now });
+    if (!["paid", "deposit_paid"].includes(order.status)) await db("orders?order_reference=eq." + encodeURIComponent(reference), "PATCH", { status: "payment_failed", updated_at: now });
   } else if (session.payment_status === "paid") {
     const due = Number(session.metadata.amount_due_cents);
     const total = Number(session.metadata.total_amount_cents);
-    if (!Number.isSafeInteger(due) || !Number.isSafeInteger(total) || due < 100 || total < due || session.amount_total !== due || Number(order.amount_cents) !== due) {
+    const paymentType = session.metadata.payment_type;
+    const expectedDue = paymentType === "deposit" ? Math.ceil(total / 2) : paymentType === "full" ? total : NaN;
+    if (!Number.isSafeInteger(due) || !Number.isSafeInteger(total) || due < 100 || total < due || due !== expectedDue || session.amount_total !== due || Number(order.amount_cents) !== due) {
       throw new Error("Grillz payment amount does not match the saved order");
     }
-    await db("orders?order_reference=eq." + encodeURIComponent(reference), "PATCH", {
-      status: "paid",
+    const nextStatus = paymentType === "deposit" ? "deposit_paid" : "paid";
+    const updatedRows = await db("orders?order_reference=eq." + encodeURIComponent(reference), "PATCH", {
+      status: nextStatus,
       payment_intent_id: typeof session.payment_intent === "string" ? session.payment_intent : null,
       paid_at: now, updated_at: now
     });
+    if (paymentType === "deposit") {
+      await notifyPriorityGrillzOrder({ ...order, ...(updatedRows[0] || {}), status: nextStatus }, session);
+    }
   }
   return true;
 }

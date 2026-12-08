@@ -715,7 +715,7 @@
                     <div id="estimateResult" class="estimate" aria-live="polite"></div>
                     <div class="grill-estimate-summary">
                         <h3>Ready to take this design forward?</h3>
-                        <p>For standard-priced designs, enter your email and choose full payment or a 50% deposit. Your order total is recalculated on the secure server. Custom artwork and quote-only selections continue to the quote request—no unapproved amount is charged.</p>
+                        <p>Choose Continue with this design to enter your contact and appointment details. You can then pay a secure 50% deposit, buy a gift card, or request a conversation. Custom artwork and quote-only selections are reviewed by the team before any payment is accepted.</p>
                         <div id="grillzCheckoutControls" style="display:none;max-width:520px;margin:18px auto;text-align:left">
                             <label for="grillzCheckoutEmail" style="display:block;color:#FFD700;font-weight:bold;margin:10px 0 6px">Email address</label>
                             <input id="grillzCheckoutEmail" type="email" autocomplete="email" required placeholder="you@example.com" style="width:100%;padding:12px;background:#151515;border:1px solid #FFD700;border-radius:8px;color:#fff">
@@ -1719,9 +1719,9 @@ Please let me know next steps!`);
             }
             const payable = est.status === 'estimate';
             window.__MrSprinkleLastEstimate = est;
-            checkoutControls.style.display = payable ? 'block' : 'none';
+            checkoutControls.style.display = 'none';
             quoteControls.style.display = payable ? 'none' : 'block';
-            checkoutButton.disabled = !payable || !liveCheckoutAllowed;
+            checkoutButton.disabled = true;
             if (payable && !liveCheckoutAllowed) {
                 checkoutStatus.textContent = 'Preview mode: payment checkout is disabled here to prevent test orders from reaching the live payment account.';
             }

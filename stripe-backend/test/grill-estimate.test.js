@@ -129,3 +129,20 @@ test("permanent single-tooth design is priced as a separate $40-per-tooth premiu
   const eight = estimate.calculate({ metal: "gold10k", lowerCount: 8, cuts: "permanentSingleTooth" });
   assert.equal(eight.total, 8 * 240 + 8 * 40 + 60);
 });
+
+
+const { paymentAmounts } = require("../lib/payment-amounts");
+
+test("grillz deposits collect exactly 50 percent and retain the remaining balance", () => {
+  assert.deepEqual(paymentAmounts(1000, "deposit"), {
+    totalCents: 100000, dueCents: 50000
+  });
+  assert.deepEqual(paymentAmounts(1000.01, "deposit"), {
+    totalCents: 100001, dueCents: 50001
+  });
+  assert.deepEqual(paymentAmounts(1000, "full"), {
+    totalCents: 100000, dueCents: 100000
+  });
+  assert.equal(paymentAmounts(0, "deposit"), null);
+  assert.equal(paymentAmounts(1000, "other"), null);
+});
