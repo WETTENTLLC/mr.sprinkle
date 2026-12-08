@@ -213,6 +213,26 @@
     .studio-more-options>summary{margin:0 -14px 14px}
     .studio-more-options .configurator-grid{margin-top:0}
     @media(max-width:640px){.pricing-more-options>summary,.studio-more-options>summary{padding:13px 14px;font-size:.94rem}.studio-more-options{padding:0 10px 10px}}
+    
+        /* Engraved cut-style gallery */
+        .cut-style-picker{margin:22px 0 24px;padding:20px;border:1px solid rgba(201,170,104,.55);border-radius:14px;background:linear-gradient(145deg,rgba(201,170,104,.09),rgba(10,10,10,.96))}
+        .cut-style-kicker{display:block;color:#c9aa68;font-size:.72rem;letter-spacing:.19em;font-weight:800;margin-bottom:8px}
+        .cut-style-picker__heading h3{color:#f1d89a;font-size:1.35rem;margin:0 0 7px}
+        .cut-style-picker__heading p{color:#c9c1b2;line-height:1.55;margin:0 0 18px}
+        .cut-style-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+        .cut-style-card{position:relative;display:flex;flex-direction:column;gap:6px;min-width:0;padding:9px;border:1px solid #51452f;border-radius:11px;background:linear-gradient(150deg,#19160f,#080808);cursor:pointer;transition:border-color .18s,box-shadow .18s,transform .18s}
+        .cut-style-card:hover{border-color:#d6b66d;transform:translateY(-2px)}
+        .cut-style-card:has(input:checked){border-color:#00bcd4;box-shadow:0 0 0 2px rgba(0,188,212,.18),0 8px 24px rgba(0,0,0,.35)}
+        .cut-style-card input{position:absolute;opacity:0;pointer-events:none}
+        .cut-style-card:focus-within{outline:2px solid #00bcd4;outline-offset:3px}
+        .cut-style-card__visual{display:block;width:100%;aspect-ratio:1.25;background-image:url('/assets/grillz-cut-styles-sprite.webp');background-size:300% 400%;background-position:var(--cut-x) var(--cut-y);background-repeat:no-repeat;border-radius:7px;border:1px solid rgba(230,196,121,.25);overflow:hidden}
+        .cut-style-card__visual--none{display:grid;place-items:center;background-image:linear-gradient(145deg,#5d421b,#e8c56f 45%,#7c551c 72%,#d8b45e);color:#211606;font-size:.78rem;letter-spacing:.18em;font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.25)}
+        .cut-style-card__name{color:#f1d89a;font-size:.98rem;font-weight:800}
+        .cut-style-card__desc{color:#c6beaf;font-size:.8rem;line-height:1.45}
+        .cut-style-pricing-note{margin:16px 0 0;padding:12px 14px;border-left:3px solid #c9aa68;background:rgba(0,0,0,.32);color:#d8ceb9;font-size:.85rem;line-height:1.55}
+        @media(max-width:760px){.cut-style-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cut-style-picker{padding:14px}}
+        @media(max-width:420px){.cut-style-grid{gap:9px}.cut-style-card{padding:7px}.cut-style-card__desc{font-size:.76rem}}
+
     </style>
 </head>
 <body>
@@ -488,11 +508,85 @@
                         <span id="stoneCountHint" class="stone-count-hint" aria-live="polite">Enter a rough stone count, even before choosing a stone type. Setting labor is included in published pricing.</span>
                     </div>
                 </div>
+                <section class="cut-style-picker" aria-labelledby="cutStyleHeading">
+                    <div class="cut-style-picker__heading">
+                        <div><span class="cut-style-kicker">ENGRAVED GOLD FINISHES</span><h3 id="cutStyleHeading">Choose Your Cut Style</h3>
+                        <p>Select one signature pattern for your grillz. Each pattern is shown in the same gold finish so you can compare the detail clearly.</p></div>
+                    </div>
+                    <div class="cut-style-grid">
+                        <label class="cut-style-card cut-style-card--none">
+                            <input type="radio" name="grillCutStyle" value="" checked>
+                            <span class="cut-style-card__visual cut-style-card__visual--none"><span>STANDARD</span></span>
+                            <span class="cut-style-card__name">No Engraved Cut</span><span class="cut-style-card__desc">Keep the smooth standard finish.</span>
+                        </label>
+                        <label class="cut-style-card">
+                            <input type="radio" name="grillCutStyle" value="crissCross">
+                            <span class="cut-style-card__visual" style="--cut-x:0%;--cut-y:0%"></span>
+                            <span class="cut-style-card__name">Criss Cross</span><span class="cut-style-card__desc">Diagonal intersecting grooves form a raised diamond and X-shaped lattice with sharp facets.</span>
+                          </label>
+                        <label class="cut-style-card">
+                            <input type="radio" name="grillCutStyle" value="diamond">
+                            <span class="cut-style-card__visual" style="--cut-x:50%;--cut-y:0%"></span>
+                            <span class="cut-style-card__name">Diamond</span><span class="cut-style-card__desc">Large raised diamond-shaped pyramid facets arranged in diagonal rows.</span>
+                          </label>
+                        <label class="cut-style-card">
+                            <input type="radio" name="grillCutStyle" value="dust">
+                            <span class="cut-style-card__visual" style="--cut-x:100%;--cut-y:0%"></span>
+                            <span class="cut-style-card__name">Dust</span><span class="cut-style-card__desc">A fine, dense, granular speckled finish with a sand-like texture.</span>
+                          </label>
+                        <label class="cut-style-card">
+                            <input type="radio" name="grillCutStyle" value="threeDDust">
+                            <span class="cut-style-card__visual" style="--cut-x:0%;--cut-y:33.3333%"></span>
+                            <span class="cut-style-card__name">3D Dust</span><span class="cut-style-card__desc">Bold diagonal raised bands with a glittering dusted texture between them.</span>
+                          </label>
+                        <label class="cut-style-card">
+                            <input type="radio" name="grillCutStyle" value="invisible">
+                            <span class="cut-style-card__visual" style="--cut-x:50%;--cut-y:33.3333%"></span>
+                            <span class="cut-style-card__name">Invisible</span><span class="cut-style-card__desc">A grid of small raised rectangular blocks in a basketweave-like pattern.</span>
+                          </label>
+                        <label class="cut-style-card">
+                            <input type="radio" name="grillCutStyle" value="lines">
+                            <span class="cut-style-card__visual" style="--cut-x:100%;--cut-y:33.3333%"></span>
+                            <span class="cut-style-card__name">Lines</span><span class="cut-style-card__desc">Fine diagonal parallel lines and crosshatching form tiny diamond shapes.</span>
+                          </label>
+                        <label class="cut-style-card">
+                            <input type="radio" name="grillCutStyle" value="princess">
+                            <span class="cut-style-card__visual" style="--cut-x:0%;--cut-y:66.6666%"></span>
+                            <span class="cut-style-card__name">Princess</span><span class="cut-style-card__desc">Dense rows of small square and pyramid facets create a glittering checkerboard effect.</span>
+                          </label>
+                        <label class="cut-style-card">
+                            <input type="radio" name="grillCutStyle" value="starburst">
+                            <span class="cut-style-card__visual" style="--cut-x:50%;--cut-y:66.6666%"></span>
+                            <span class="cut-style-card__name">Starburst</span><span class="cut-style-card__desc">Sharp, elongated triangular facets fan outward diagonally.</span>
+                          </label>
+                        <label class="cut-style-card">
+                            <input type="radio" name="grillCutStyle" value="sunburst">
+                            <span class="cut-style-card__visual" style="--cut-x:100%;--cut-y:66.6666%"></span>
+                            <span class="cut-style-card__name">Sunburst</span><span class="cut-style-card__desc">Triangular facets radiate outward from a central point like sun rays.</span>
+                          </label>
+                        <label class="cut-style-card">
+                            <input type="radio" name="grillCutStyle" value="trillion">
+                            <span class="cut-style-card__visual" style="--cut-x:0%;--cut-y:99.9999%"></span>
+                            <span class="cut-style-card__name">Trillion</span><span class="cut-style-card__desc">Rows of rounded, domed, bubbly-looking facets.</span>
+                          </label>
+                        <label class="cut-style-card">
+                            <input type="radio" name="grillCutStyle" value="wave">
+                            <span class="cut-style-card__visual" style="--cut-x:50%;--cut-y:99.9999%"></span>
+                            <span class="cut-style-card__name">Wave</span><span class="cut-style-card__desc">Stacked chevron and V-shaped waves run across the cap.</span>
+                          </label>
+                        <label class="cut-style-card">
+                            <input type="radio" name="grillCutStyle" value="zigzag">
+                            <span class="cut-style-card__visual" style="--cut-x:100%;--cut-y:99.9999%"></span>
+                            <span class="cut-style-card__name">Zigzag</span><span class="cut-style-card__desc">A sharp zigzag pattern of triangular facets.</span>
+                          </label>
+                    </div>
+                    <p class="cut-style-pricing-note">The selected engraved cut uses the existing Diamond / Dust Cut rate: +$30 per upper or lower set. No new cut-style fee is added. Other custom finishes remain separately priced as listed.</p>
+                </section>
                 <fieldset>
-                    <legend>Design details</legend>
+                    <legend>Additional design details</legend>
                     <label><input type="checkbox" class="estimateCustomCut" value="individualFabrication"> Individual-tooth fabrication — +$10 per pair (2 teeth)</label>
                     <label><input type="checkbox" class="estimateCustomCut" value="permanentSingleTooth"> Permanent single-tooth design — +$40 per tooth</label>
-                    <label><input type="checkbox" class="estimateCustomCut" value="diamondDust"> Diamond / Dust cut — +$30 per upper/lower set</label>
+                    <label id="diamondDustCutOption" hidden><input type="checkbox" class="estimateCustomCut" value="diamondDust" tabindex="-1" aria-hidden="true"> Diamond / Dust cut — +$30 per upper/lower set</label>
                     <label><input type="checkbox" class="estimateCustomCut" value="centerSplit"> Center / Split line — +$20 per upper/lower set</label>
                     <label><input type="checkbox" class="estimateCustomCut" value="openFace"> Open face / Window cut — +$40 per upper/lower set</label>
                     <label><input type="checkbox" class="estimateCustomCut" value="deepBar"> Deep / Bar cut — +$15 per pair (2 teeth)</label>
@@ -1595,6 +1689,7 @@ Please let me know next steps!`);
                 size:document.getElementById('estimateStoneSize').value,
                 stoneCount:requestedCount,
                 cuts:Array.from(document.querySelectorAll('.estimateCustomCut:checked'), cut => cut.value),
+                cutStyle:document.querySelector('input[name="grillCutStyle"]:checked')?.value || "",
                 stoneShape,
                 stoneTeeth:stoneTargets.slice(),
                 stoneLayout:layoutState.placements,
@@ -1666,6 +1761,12 @@ Please let me know next steps!`);
                 result.appendChild(note);
             });
         }
+
+        document.querySelectorAll('input[name="grillCutStyle"]').forEach(input => input.addEventListener('change', () => {
+            const diamondDustPrice = document.querySelector('.estimateCustomCut[value="diamondDust"]');
+            if (diamondDustPrice) diamondDustPrice.checked = Boolean(input.value);
+            updateEstimate();
+        }));
 
         function updateEstimate(options) {
             const opts = options || {};
