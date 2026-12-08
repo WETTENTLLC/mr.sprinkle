@@ -94,7 +94,7 @@ module.exports = async function handler(req, res) {
     const appointmentMode = typeof appointment.mode === "string" ? appointment.mode.slice(0, 40) : "";
     const appointmentDate = typeof appointment.date === "string" ? appointment.date.slice(0, 10) : "";
     const appointmentTime = typeof appointment.time === "string" ? appointment.time.slice(0, 5) : "";
-    if (paymentType === "deposit" && (!customerName || !customerPhone || !/^\\d{4}-\\d{2}-\\d{2}$/.test(appointmentDate) || !/^\\d{2}:\\d{2}$/.test(appointmentTime))) {
+    if (paymentType === "deposit" && (!customerName || !customerPhone || !/^\d{4}-\d{2}-\d{2}$/.test(appointmentDate) || !/^\d{2}:\d{2}$/.test(appointmentTime))) {
       return res.status(400).json({ error: "Please provide your name, phone number, and preferred appointment date and time before paying the deposit." });
     }
 
