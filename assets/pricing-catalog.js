@@ -120,7 +120,7 @@ const catalog = Object.freeze({
     }),
     giftCards: Object.freeze({ minimum: 100, maximum: 1500 }),
     quoteOnlyMaterials: Object.freeze(["18K Gold", "White Gold", "Platinum"]),
-    quoteOnlyServices: Object.freeze(["Custom jewelry", "Tooth gems", "Gold press-on nails"])
+    quoteOnlyServices: Object.freeze(["Custom jewelry", "Gold press-on nails"])
 });
 if (typeof module === "object" && module.exports) module.exports = catalog;
 else root.MrSprinklePricing = catalog;
