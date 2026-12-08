@@ -115,6 +115,7 @@
             stoneCellColors,
             enamelProfiles,
             customArtwork,
+            cutStyle: r.cutStyle && Object.prototype.hasOwnProperty.call(catalog.cutStyles || {}, r.cutStyle) ? r.cutStyle : "",
             cuts: Array.from(new Set(cuts))
         };
     }
@@ -297,6 +298,7 @@
         if (est.config.stoneLayout) parts.push("Stone placement cells: " + est.config.stoneLayout);
         const enamelSummary = Object.entries(est.config.enamelProfiles || {}).map(([tooth, profile]) => `Tooth ${tooth}: enamel ${profile.color}`);
         if (enamelSummary.length) parts.push("Per-tooth enamel finish: " + enamelSummary.join("; "));
+        if (est.config.cutStyle && catalog.cutStyles && catalog.cutStyles[est.config.cutStyle]) parts.push("Engraved cut style: " + catalog.cutStyles[est.config.cutStyle].label);
         if (est.config.customArtwork) parts.push("CUSTOM ARTWORK REQUESTED: customer must upload a reference image and describe the design.");
         parts.push(`Pricing version: ${est.version}`);
         return parts.join("\n");
@@ -309,7 +311,7 @@
             upperCount: String(c.upperCount), lowerCount: String(c.lowerCount), teeth: c.teeth.join(","),
             finish: c.finish, shipping: c.shipping, extension: c.extension,
             stones: c.stones, clarity: c.clarity, size: c.size, stoneCount: String(c.stoneCount),
-            cuts: c.cuts.join(","), stoneShape: c.stoneShape,
+            cuts: c.cuts.join(","), cutStyle: c.cutStyle || "", stoneShape: c.stoneShape,
             stoneTeeth: (c.stoneTeeth || []).join(","),
             stoneLayout: c.stoneLayoutSerialized || c.stoneLayout || "",
             stoneProfiles: JSON.stringify(c.stoneProfiles || {}),
